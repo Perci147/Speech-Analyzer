@@ -201,3 +201,14 @@ create policy "Users delete own phrases" on public.saved_phrases
 
 revoke all on public.saved_phrases from anon;
 grant select, insert, delete on public.saved_phrases to authenticated;
+
+------------------------------------------------------------------------------
+-- 4. Server access. The server's secret key (service_role) bypasses row level
+--    security by design and is never sent to browsers. These grants make projects
+--    created without "Grant API access to new tables automatically" behave the
+--    same as ones created with it, for server-side checks and admin scripts.
+------------------------------------------------------------------------------
+grant select, insert, update, delete on public.practice_sessions to service_role;
+grant select, insert, update, delete on public.user_preferences to service_role;
+grant select, insert, update, delete on public.saved_phrases to service_role;
+grant select, insert, update, delete on public.analysis_usage to service_role;
