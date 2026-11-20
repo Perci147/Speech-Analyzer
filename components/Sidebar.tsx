@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogIn, LogOut, Mic, Sparkles, UserPlus } from "lucide-react";
+import { BookOpen, LayoutDashboard, LogIn, LogOut, Mic, SlidersHorizontal, Sparkles, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/record", label: "Practice Now", icon: Sparkles },
+  { href: "/record", label: "Practice Now", short: "Practice", icon: Sparkles },
+  { href: "/phrasebook", label: "Phrasebook", short: "Phrases", icon: BookOpen },
+  { href: "/settings", label: "My Preferences", short: "Settings", icon: SlidersHorizontal },
 ];
 
 function useSignOut() {
@@ -120,21 +122,24 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex gap-1 px-3 pb-3 md:flex-col md:pb-0">
-        {links.map(({ href, label, icon: Icon }) => {
+        {links.map(({ href, label, short, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:flex-none",
+                // Phones: four equal icon-over-label tabs. Desktop: a vertical list.
+                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm",
                 active
                   ? "bg-blue-600 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
-              <Icon className="h-4 w-4" />
-              {label}
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate md:hidden">{short ?? label}</span>
+              <span className="hidden md:inline">{label}</span>
             </Link>
           );
         })}
@@ -145,7 +150,7 @@ export default function Sidebar() {
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
           <p className="font-medium text-slate-700">Tip</p>
           <p className="mt-1">
-            Record in a quiet room, 30 to 90 seconds, and speak as you would in the real moment.
+            There is no single right way to speak. Practice saying what you mean, in a way that feels like you.
           </p>
         </div>
       </div>

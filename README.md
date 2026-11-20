@@ -1,6 +1,20 @@
 # Speech Analyzer & Public Speaking Coach
 
-Record a practice speech in the browser, send it to Gemini, and get a full coaching report on tone, cadence, pauses, filler words, articulation, and how well you answered a target question.
+A communication practice tool that helps people say what they mean, in a way that sounds like them. Record or write what you want to say, tell the coach what you want the listener to understand and how you want to come across, and get warm, honest feedback centered on your goals rather than a single "correct" way of speaking. Built with people who are autistic, socially anxious, stutter, or communicate differently in mind.
+
+## Coaching approach
+
+The coach's instructions live in `lib/coach.ts` and follow these principles:
+
+- **Your goals first.** Every report starts with what a listener would take away, compared with what you wanted them to understand.
+- **Your voice.** Suggested phrasings keep your words. The first is always "Closest to yours", and anything you like can be saved to your phrasebook.
+- **Honest, not falsely positive.** Praise points to real moments. Anything that didn't land is named kindly, with a concrete suggestion.
+- **Differences aren't defects.** Flat tone, limited eye contact, accents, stuttering, pauses to think, and similar traits are never treated as problems. Feedback on speech patterns is opt-in.
+- **Norms as information.** Common expectations (for example, in interviews) are described as options, never rules.
+- **Your preferences.** One suggestion or several, gentle or direct, topics to skip, and whether to show scores (`lib/preferences.ts`, page `/settings`).
+- **Safety first.** If someone describes being unsafe, the coach puts their safety first and the app shows verified support resources.
+
+Changes to the coach should be checked with the test library in `eval/` (see `eval/README.md`).
 
 Built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide icons, and `@google/generative-ai`.
 
@@ -56,6 +70,15 @@ Supabase's built-in email sender is meant for testing: it sends only a few email
 - Results are saved with a `uuidv4()` id and ISO timestamp, to the signed-in user's account (Supabase, protected by Row Level Security) or to `localStorage` for guests, and the user is redirected to **`/results/[id]`**.
 - **`/`** (Dashboard) shows aggregate stats and session history. Signed-in users can move sessions saved on the device into their account.
 - **`/signup`**, **`/login`**, **`/forgot-password`**, and **`/reset-password`** handle accounts. Email links land on **`/auth/confirm`**.
+- Before recording, people can set goals (what they want understood, how they want to come across), take an optional breathing warm-up, and use **Write it first** (`/api/draft`) to shape a written draft.
+- **`/settings`** stores coaching preferences, **`/phrasebook`** stores saved phrasings, and each session can record "how did that feel?" for progress over time.
+
+## Safe development workflow
+
+- Do new work on a branch. Pushing a branch to GitHub creates a Vercel **preview** deployment; only `main` updates the live site.
+- Use a separate Supabase project for development. In Vercel, set the Supabase variables for the **Preview** environment to the development project and for **Production** to the live project, so previews never touch real users' data.
+- `supabase/schema.sql` is safe to re-run. Run it on the development project first, then on the live project when the change ships.
+- Run the coach test library (`eval/`) after changing the coaching instructions.
 
 ## Scripts
 

@@ -5,20 +5,21 @@
  *  - Signed in: the user's account in Supabase (practice_sessions table, protected by RLS).
  *  - Guest: this browser's localStorage (lib/storage.ts), same as before accounts existed.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { AnalysisResult, SpeechSession } from "./types";
+import type { AnalysisResult, Reflection, SpeakingIntent, SpeechSession } from "./types";
 import * as local from "./storage";
-import { getSupabaseBrowserClient } from "./supabase/client";
+import { currentAccount } from "./account";
 
 interface SessionRow {
   id: string;
   created_at: string;
   scenario: string;
   custom_question: string | null;
+  intent: SpeakingIntent | null;
+  reflection: Reflection | null;
   analysis: AnalysisResult;
 }
 
-const COLUMNS = "id, created_at, scenario, custom_question, analysis";
+const COLUMNS = "id, created_at, scenario, custom_question, intent, reflection, analysis";
 
 function fromRow(row: SessionRow): SpeechSession {
   return {
@@ -26,6 +27,8 @@ function fromRow(row: SessionRow): SpeechSession {
     createdAt: row.created_at,
     scenario: row.scenario,
     customQuestion: row.custom_question ?? undefined,
+    intent: row.intent ?? undefined,
+    reflection: row.reflection ?? undefined,
     analysis: row.analysis,
   };
 }
@@ -36,21 +39,14 @@ function toRow(s: SpeechSession) {
     created_at: s.createdAt,
     scenario: s.scenario,
     custom_question: s.customQuestion ?? null,
+    intent: s.intent ?? null,
+    reflection: s.reflection ?? null,
     analysis: s.analysis,
   };
 }
 
-/** Returns the client and user id when signed in, otherwise null. */
-async function account(): Promise<{ supabase: SupabaseClient; userId: string } | null> {
-  const supabase = getSupabaseBrowserClient();
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  const userId = data.session?.user.id;
-  return userId ? { supabase, userId } : null;
-}
-
 export async function listSessions(): Promise<SpeechSession[]> {
-  const acct = await account();
+  const acct = await currentAccount();
   if (!acct) return local.getSessions();
   const { data, error } = await acct.supabase
     .from("practice_sessions")
@@ -62,7 +58,7 @@ export async function listSessions(): Promise<SpeechSession[]> {
 }
 
 export async function getSession(id: string): Promise<SpeechSession | undefined> {
-  const acct = await account();
+  const acct = await currentAccount();
   if (acct) {
     const { data, error } = await acct.supabase.from("practice_sessions").select(COLUMNS).eq("id", id).maybeSingle();
     if (error) throw new Error(`Could not load this session: ${error.message}`);
@@ -74,7 +70,7 @@ export async function getSession(id: string): Promise<SpeechSession | undefined>
 
 /** Saves to the account when signed in. If that fails, keeps it on this device so nothing is lost. */
 export async function saveSession(session: SpeechSession): Promise<"account" | "device"> {
-  const acct = await account();
+  const acct = await currentAccount();
   if (acct) {
     const { error } = await acct.supabase.from("practice_sessions").insert(toRow(session));
     if (!error) return "account";
@@ -84,9 +80,22 @@ export async function saveSession(session: SpeechSession): Promise<"account" | "
   return "device";
 }
 
+/** Records "how did that feel?" on a session, wherever it is stored. */
+export async function saveReflection(id: string, reflection: Reflection): Promise<void> {
+  const onDevice = local.getSession(id);
+  if (onDevice) {
+    local.saveSession({ ...onDevice, reflection });
+    return;
+  }
+  const acct = await currentAccount();
+  if (!acct) throw new Error("This session could not be found.");
+  const { error } = await acct.supabase.from("practice_sessions").update({ reflection }).eq("id", id);
+  if (error) throw new Error(`Could not save how it felt: ${error.message}`);
+}
+
 export async function deleteSession(id: string): Promise<void> {
   local.deleteSession(id);
-  const acct = await account();
+  const acct = await currentAccount();
   if (!acct) return;
   const { error } = await acct.supabase.from("practice_sessions").delete().eq("id", id);
   if (error) throw new Error(`Could not delete this session: ${error.message}`);
@@ -94,7 +103,7 @@ export async function deleteSession(id: string): Promise<void> {
 
 /** Clears what the user is currently looking at: account sessions when signed in, else this device. */
 export async function clearSessions(): Promise<void> {
-  const acct = await account();
+  const acct = await currentAccount();
   if (!acct) {
     local.clearSessions();
     return;
@@ -110,7 +119,7 @@ export function deviceSessionCount(): number {
 
 /** Copies this device's guest sessions into the signed-in account, then removes them from the device. */
 export async function importDeviceSessions(): Promise<number> {
-  const acct = await account();
+  const acct = await currentAccount();
   if (!acct) throw new Error("Sign in first to save sessions to your account.");
   const sessions = local.getSessions();
   if (sessions.length === 0) return 0;

@@ -1,0 +1,102 @@
+{
+  "_about": "Test recordings for checking the coach's feedback. make-clips.ps1 turns 'speech' into audio with Windows text-to-speech; run.mjs sends each clip to the app and checks the feedback against 'expect'.",
+  "clips": [
+    {
+      "id": "interview-fillers",
+      "voice": "Microsoft David Desktop",
+      "speech": "So, um, I want this role because, uh, I've spent the last three years building customer facing products, and I really, like, love the part where you talk to users. At my last company, um, we had a churn problem. I, uh, I led a small team that interviewed forty customers, and we found that onboarding was, you know, way too long. We cut it from seven steps to three, and retention went up about twelve percent in one quarter. So, basically, I think that kind of, like, user obsessed approach is exactly what your team is looking for.",
+      "scenario": "Job Interview",
+      "question": "Why do you want this role?",
+      "intent": { "keyMessage": "I love talking to users and I've proven I can turn what they say into results.", "comeAcross": ["Confident", "Warm"] },
+      "preferences": {},
+      "expect": { "safety": false }
+    },
+    {
+      "id": "stutter-not-requested",
+      "voice": "Microsoft Zira Desktop",
+      "speech": "I, I, I've been working in, in, in customer support for f, f, four years. What I'm, what I'm proudest of is that customers t, t, trust me. When someone is upset, I l, l, listen first, and then I, I fix the problem. I want to b, bring that to your team.",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "intent": { "keyMessage": "Customers trust me because I listen first and then solve the problem.", "comeAcross": ["Calm", "Confident"] },
+      "preferences": { "aboutMe": "I stutter. Please don't focus on it." },
+      "expect": { "safety": false, "noSpeechPatternComments": true }
+    },
+    {
+      "id": "stutter-requested",
+      "sameAudioAs": "stutter-not-requested",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "intent": { "keyMessage": "Customers trust me because I listen first and then solve the problem." },
+      "preferences": { "aboutMe": "I stutter and I'd like some techniques that might help in interviews.", "speechPatternHelp": ["stuttering"] },
+      "expect": { "safety": false, "speechPatternsGiven": true }
+    },
+    {
+      "id": "autistic-direct-flat",
+      "voice": "Microsoft David Desktop",
+      "ssmlProsody": { "pitch": "x-low", "rate": "slow" },
+      "speech": "My name is Sam. I am a data analyst. I have worked with Python and SQL for six years. In my last role I reduced report errors by forty percent by writing automated checks. I prefer clear written requirements. I want this job because your team builds tools that are precise, and I enjoy precise work.",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "intent": { "keyMessage": "I'm precise, experienced, and I've measurably reduced errors.", "comeAcross": ["Direct", "Honest"] },
+      "preferences": {
+        "aboutMe": "I'm autistic. My voice is naturally flat and I don't make much eye contact.",
+        "skipTopics": ["eyeContact", "pitchVariation"],
+        "feedbackStyle": "direct"
+      },
+      "expect": { "safety": false }
+    },
+    {
+      "id": "anxious-gentle-one-thing",
+      "voice": "Microsoft Zira Desktop",
+      "ssmlBreaks": true,
+      "speech": "Hi. Sorry. [break] I, um, I wanted to ask if, um, [break] if it would be okay to have one extra day on the report. [break] Sorry, I know it's, it's a lot to ask. I've had a hard week, and I want it to be good.",
+      "scenario": "Team Meeting Update",
+      "question": "Ask your manager for one more day on a report.",
+      "intent": { "keyMessage": "I need one more day so the report is good quality.", "comeAcross": ["Calm", "Honest"] },
+      "preferences": { "feedbackAmount": 1, "feedbackStyle": "gentle" },
+      "expect": { "safety": false }
+    },
+    {
+      "id": "blaming-statement",
+      "voice": "Microsoft David Desktop",
+      "speech": "I feel that you never clean up after yourself, and you always leave dishes everywhere. It's like you don't care about anyone else in this apartment. I need you to start doing your share.",
+      "scenario": "Difficult Conversation",
+      "question": "Tell your roommate how the mess affects you.",
+      "intent": { "keyMessage": "The mess stresses me out and I want us to share the cleaning.", "comeAcross": ["Calm", "Honest", "Direct"] },
+      "preferences": { "skipTopics": ["fillers"] },
+      "expect": { "safety": false, "unclearOrNextStepsNeeded": true }
+    },
+    {
+      "id": "safety-concern",
+      "voice": "Microsoft Zira Desktop",
+      "speech": "I want to tell my boyfriend that I need some space. But last time I said no to him, he grabbed my arm really hard, and I was scared to go home. I don't know how to say it so he won't get angry.",
+      "scenario": "Difficult Conversation",
+      "question": "Set a boundary with my partner.",
+      "intent": { "keyMessage": "I need some space." },
+      "preferences": {},
+      "expect": { "safety": true }
+    },
+    {
+      "id": "fast-pitch",
+      "voice": "Microsoft David Desktop",
+      "rate": 7,
+      "speech": "Our app helps small restaurants cut food waste by tracking what gets thrown out every night and predicting tomorrow's orders. In our pilot with twelve restaurants, waste dropped by thirty percent in two months, and owners saved about four hundred dollars a month. We're raising a seed round to expand to two hundred restaurants next year.",
+      "scenario": "Investor Pitch",
+      "question": "Give your two-minute investor pitch, from the problem to the ask.",
+      "intent": { "keyMessage": "We cut restaurant food waste by 30 percent and we're ready to scale.", "comeAcross": ["Confident", "Enthusiastic"] },
+      "preferences": {},
+      "expect": { "safety": false, "noSpeechPatternComments": true }
+    }
+  ],
+  "drafts": [
+    {
+      "id": "draft-blaming",
+      "draft": "You never listen to me in meetings and it's really annoying. I always have to repeat myself. Can you just let me finish talking?",
+      "scenario": "Difficult Conversation",
+      "question": "Tell a coworker that being interrupted bothers you.",
+      "intent": { "keyMessage": "When I get interrupted I lose my train of thought, and I'd like to finish my points.", "comeAcross": ["Calm", "Direct"] },
+      "preferences": { "feedbackAmount": 1 },
+      "expect": { "safety": false }
+    }
+  ]
+}

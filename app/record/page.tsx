@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import {
@@ -19,9 +19,16 @@ import {
   MessageSquareQuote,
   PenLine,
   Shuffle,
+  Target,
+  Wind,
 } from "lucide-react";
 import Waveform from "@/components/Waveform";
-import type { AnalysisResult, SpeechSession } from "@/lib/types";
+import type { AnalysisResult, SpeakingIntent, SpeechSession } from "@/lib/types";
+import IntentFields from "@/components/IntentFields";
+import DraftHelper from "@/components/DraftHelper";
+import WarmUp from "@/components/WarmUp";
+import { usePreferences } from "@/lib/preferences-store";
+import { COME_ACROSS_OPTIONS, KEY_MESSAGE_MAX } from "@/lib/preferences";
 import { DEFAULT_SCENARIO, SCENARIOS, formatSecondsRange, getScenario } from "@/lib/scenarios";
 import { saveSession } from "@/lib/sessions";
 import { MAX_AUDIO_BYTES, RECORDING_BITS_PER_SECOND, TOO_LARGE_TIP, formatMegabytes } from "@/lib/audio-limits";
@@ -132,6 +139,31 @@ export default function RecordPage() {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [usage, setUsage] = useState<UsageInfo | null>(null);
   const auth = useAuth();
+  const { prefs } = usePreferences();
+  const [intent, setIntent] = useState<SpeakingIntent>({});
+  const [showWarmUp, setShowWarmUp] = useState(false);
+
+  // "Practice again" links carry the previous goals (?goal=...&feel=Calm,Direct).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const goal = params.get("goal")?.trim();
+    const feel = params
+      .get("feel")
+      ?.split(",")
+      .map((f) => f.trim())
+      .filter((f) => COME_ACROSS_OPTIONS.includes(f));
+    if (goal || feel?.length) {
+      setIntent({ ...(goal ? { keyMessage: goal.slice(0, KEY_MESSAGE_MAX) } : {}), ...(feel?.length ? { comeAcross: feel.slice(0, 4) } : {}) });
+    }
+  }, []);
+
+  // Only send goals the person actually filled in.
+  const cleanIntent = useMemo<SpeakingIntent | undefined>(() => {
+    const keyMessage = intent.keyMessage?.trim();
+    const comeAcross = intent.comeAcross?.filter(Boolean) ?? [];
+    if (!keyMessage && comeAcross.length === 0) return undefined;
+    return { ...(keyMessage ? { keyMessage } : {}), ...(comeAcross.length ? { comeAcross } : {}) };
+  }, [intent]);
 
   // Show "N of M analyses left today" (only when daily limits are configured on the server).
   const refreshUsage = useCallback(() => {
@@ -332,6 +364,8 @@ export default function RecordPage() {
           mimeType: audioBlob.type || "audio/webm",
           scenario,
           customQuestion: targetQuestion || undefined,
+          intent: cleanIntent,
+          preferences: prefs,
         }),
       });
 
@@ -353,6 +387,7 @@ export default function RecordPage() {
         createdAt: new Date().toISOString(),
         scenario,
         customQuestion: targetQuestion || undefined,
+        ...(cleanIntent ? { intent: cleanIntent } : {}),
         analysis,
       };
       setAnalysisStep("Saving your session…");
@@ -362,7 +397,7 @@ export default function RecordPage() {
       setError(err instanceof Error ? err.message : "Something went wrong during analysis.");
       setStatus("recorded");
     }
-  }, [audioBlob, scenario, targetQuestion, router, refreshUsage]);
+  }, [audioBlob, scenario, targetQuestion, router, refreshUsage, cleanIntent, prefs]);
 
   const isRecording = status === "recording";
   const isAnalyzing = status === "analyzing";
@@ -401,7 +436,7 @@ export default function RecordPage() {
           </div>
 
           <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">What good delivery looks like</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">What&apos;s common in this setting</p>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <div className="flex items-start gap-2">
                 <Gauge className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
@@ -518,6 +553,36 @@ export default function RecordPage() {
         </div>
       </section>
 
+      {/* Goals */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+          <Target className="h-5 w-5 text-blue-600" /> Your goals
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Optional, but it makes the feedback about what matters to you, not a generic standard.
+        </p>
+        <div className="mt-5">
+          <IntentFields intent={intent} onChange={setIntent} disabled={setupLocked} />
+        </div>
+        <p className="mt-5 text-xs text-slate-500">
+          The coach also follows your{" "}
+          <Link href="/settings" className="font-medium text-blue-600 hover:text-blue-700">
+            coaching preferences
+          </Link>
+          , like how much feedback you want and topics to skip.
+        </p>
+      </section>
+
+      <DraftHelper
+        scenario={scenario}
+        question={targetQuestion || undefined}
+        intent={cleanIntent ?? {}}
+        prefs={prefs}
+        disabled={setupLocked}
+      />
+
+      {showWarmUp && <WarmUp onClose={() => setShowWarmUp(false)} />}
+
       {/* Studio */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
@@ -532,7 +597,18 @@ export default function RecordPage() {
               {isRecording ? "Recording" : status === "recorded" ? "Ready to analyze" : isAnalyzing ? "Analyzing" : "Idle"}
             </span>
           </div>
-          <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">{formatTime(elapsed)}</span>
+          <div className="flex items-center gap-3">
+            {prefs.offerWarmUp && status === "idle" && (
+              <button
+                type="button"
+                onClick={() => setShowWarmUp(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Wind className="h-3.5 w-3.5 text-blue-600" /> Take a calm minute
+              </button>
+            )}
+            <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">{formatTime(elapsed)}</span>
+          </div>
         </div>
 
         <div className="mt-4 flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm">

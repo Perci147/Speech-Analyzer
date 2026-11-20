@@ -28,6 +28,8 @@ import {
 import ScoreRing from "@/components/ScoreRing";
 import { deleteSession, getSession } from "@/lib/sessions";
 import { useAuth } from "@/components/AuthProvider";
+import ResultsV2 from "@/components/ResultsV2";
+import { usePreferences } from "@/lib/preferences-store";
 import type { SpeechSession } from "@/lib/types";
 import { formatSecondsRange, getScenario } from "@/lib/scenarios";
 import { cn, formatDate, formatTime, scoreBg, scoreColor } from "@/lib/utils";
@@ -124,6 +126,7 @@ export default function ResultsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { loading: authLoading, user } = useAuth();
+  const { prefs, loaded: prefsLoaded } = usePreferences();
   const [session, setSession] = useState<SpeechSession | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -196,6 +199,9 @@ export default function ResultsPage() {
   const practiceAgainHref = `/record?${new URLSearchParams({
     ...(profile ? { scenario: profile.id } : {}),
     ...(session.customQuestion ? { question: session.customQuestion } : {}),
+    // Bring the same goals back so a retry doesn't mean retyping them.
+    ...(session.intent?.keyMessage ? { goal: session.intent.keyMessage } : {}),
+    ...(session.intent?.comeAcross?.length ? { feel: session.intent.comeAcross.join(",") } : {}),
   }).toString()}`;
 
   const handleDelete = async () => {
@@ -207,6 +213,18 @@ export default function ResultsPage() {
       window.alert(err instanceof Error ? err.message : "Could not delete this session.");
     }
   };
+
+  // Goal-centered reports (version 2) get the new layout; older sessions keep the original one.
+  if (analysis.version === 2) {
+    if (!prefsLoaded) {
+      return (
+        <div className="flex items-center justify-center py-32 text-slate-500">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading results…
+        </div>
+      );
+    }
+    return <ResultsV2 session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />;
+  }
 
   return (
     <div className="space-y-6">

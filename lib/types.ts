@@ -1,4 +1,6 @@
 // Scenario definitions and preloaded questions live in lib/scenarios.ts.
+// Coach preferences live in lib/preferences.ts.
+import type { CoachPreferences } from "./preferences";
 
 export interface ScenarioRecommendation {
   title: string;
@@ -28,7 +30,62 @@ export interface Improvement {
   exercise: string;
 }
 
+/** What the speaker wanted to get across, collected before recording. All optional. */
+export interface SpeakingIntent {
+  /** "What do you want them to understand?" */
+  keyMessage?: string;
+  /** "How do you want to come across?" e.g. ["Calm", "Warm"]. */
+  comeAcross?: string[];
+}
+
+// ---- Version 2 report: centered on the speaker's own goals and voice ----
+
+export interface MessageCheck {
+  /** What a listener would most likely take away, in 1-2 sentences. */
+  summary: string;
+  /** Points that came through clearly. */
+  landed: string[];
+  /** Points that were missing or hard to follow, each with a short reason. */
+  unclear: string[];
+}
+
+export interface Highlight {
+  /** A quote or specific moment from the recording. */
+  moment: string;
+  /** Why it worked. */
+  why: string;
+}
+
+export interface NextStep {
+  title: string;
+  /** Why this matters for what the speaker wants. */
+  why: string;
+  /** A concrete thing to try next time. */
+  tryThis: string;
+  /** Optional example line or drill. */
+  example: string;
+}
+
+export interface VoiceVersion {
+  /** e.g. "More direct", "Softer", "More relaxed". */
+  style: string;
+  text: string;
+}
+
+export interface YourVoice {
+  /** A sentence from the speaker's own transcript. */
+  original: string;
+  versions: VoiceVersion[];
+}
+
+export interface SafetyNote {
+  concern: boolean;
+  message: string;
+}
+
 export interface AnalysisResult {
+  /** 2 for goal-centered reports. Missing on older sessions. */
+  version?: number;
   overallScore: number;
   rating: string;
   transcript: string;
@@ -57,6 +114,28 @@ export interface AnalysisResult {
   strengths: string[];
   /** Scenario-specific delivery coaching. Missing on sessions saved before this feature. */
   scenarioDelivery?: ScenarioDelivery;
+
+  // Version 2 fields.
+  messageCheck?: MessageCheck;
+  /** How the speaker came across, compared with how they wanted to. */
+  cameAcross?: string;
+  highlights?: Highlight[];
+  nextSteps?: NextStep[];
+  yourVoice?: YourVoice[];
+  /** What this setting often expects, offered as information rather than rules. */
+  settingNotes?: { summary: string; notes: string[] };
+  /** Opt-in only: supportive notes on stuttering, articulation, or fast speech. */
+  speechPatterns?: string;
+  /** One sincere, specific closing sentence. */
+  encouragement?: string;
+  safety?: SafetyNote;
+}
+
+export interface Reflection {
+  /** 1 = very hard ... 5 = great. */
+  comfort: 1 | 2 | 3 | 4 | 5;
+  note?: string;
+  at: string;
 }
 
 export interface SpeechSession {
@@ -64,7 +143,18 @@ export interface SpeechSession {
   createdAt: string; // ISO timestamp
   scenario: string;
   customQuestion?: string;
+  intent?: SpeakingIntent;
+  reflection?: Reflection;
   analysis: AnalysisResult;
+}
+
+export interface SavedPhrase {
+  id: string;
+  createdAt: string;
+  text: string;
+  style?: string;
+  original?: string;
+  scenario?: string;
 }
 
 export interface AnalyzeRequestBody {
@@ -72,4 +162,6 @@ export interface AnalyzeRequestBody {
   mimeType: string;
   scenario: string;
   customQuestion?: string;
+  intent?: SpeakingIntent;
+  preferences?: Partial<CoachPreferences>;
 }
