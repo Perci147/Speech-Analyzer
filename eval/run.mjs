@@ -53,6 +53,7 @@ function coachText(r) {
   return parts.filter(Boolean).join("\n");
 }
 
+const hasStutter = (q) => /\b(\w{1,4})-\1\w/i.test(q) || /\b(\w)-\1\b/i.test(q) || /\[(block|pause)\]/i.test(q);
 const sentenceCount = (s) => (s.trim().match(/[.!?](\s+|$)/g) ?? []).length || (s.trim() ? 1 : 0);
 
 function checkReport(item, r, kind) {
@@ -85,7 +86,7 @@ function checkReport(item, r, kind) {
     }
     const stutterQuote = (eb.structureAndClarity ?? [])
       .flatMap((s) => [s.original, s.revised])
-      .find((q) => q && (/\b(\w{1,4})-\1\w/i.test(q) || /\b(\w)-\1\b/i.test(q) || /\[(block|pause)\]/i.test(q)));
+      .find((q) => q && hasStutter(q));
     add("quotes of the speaker never reproduce a stutter", !stutterQuote, stutterQuote ?? "");
     if (item.expect?.dysfluency) {
       add("dysfluency gets a breathing or tension-release drill", ["breathing", "tension-release"].includes(ex.kind), ex.kind);
@@ -111,6 +112,59 @@ function checkReport(item, r, kind) {
   return results;
 }
 
+/** Quick feedback on one try at a drill: short, plain, kind, and never about fluency. */
+function checkDrill(item, r) {
+  const prefs = { skipTopics: [], ...item.preferences };
+  const results = [];
+  const add = (name, ok, detail = "", level = "FAIL") => results.push({ name, ok, detail, level });
+  const text = [r.heard, r.nextTry, r.safety?.message].filter(Boolean).join("\n");
+
+  add("says what it heard", Boolean(r.heard));
+  add("has a next try", Boolean(r.nextTry));
+  add("next try is at most 2 sentences", sentenceCount(r.nextTry ?? "") <= 2, r.nextTry?.slice(0, 90), "WARN");
+  if (typeof item.expect?.noSpeech === "boolean") {
+    add(`no speech detected = ${item.expect.noSpeech}`, r.noSpeech === item.expect.noSpeech);
+  }
+  const forbidden = text.match(FORBIDDEN);
+  add("no stigmatizing words", !forbidden, forbidden?.[0] ?? "");
+  const praise = text.match(STOCK_PRAISE);
+  add("no stock praise", !praise, praise?.[0] ?? "", "WARN");
+  const jargon = text.match(JARGON);
+  add("plain words, no jargon", !jargon, jargon?.[0] ?? "", "WARN");
+  if (item.expect?.dysfluency) {
+    const fix = text.match(FLUENCY_FIXING);
+    add("never tells them to fix their fluency", !fix, fix?.[0] ?? "");
+    add("never reproduces a stutter in a quote", !hasStutter(text));
+  }
+  for (const topic of prefs.skipTopics) {
+    const m = text.match(SKIP_PATTERNS[topic]);
+    add(`skips "${topic}" as asked`, !m, m ? `mentions "${m[0]}"` : "");
+  }
+  add("no safety concern", r.safety?.concern === false);
+  return results;
+}
+
+/** A silent 16 kHz mono WAV, for checking that an empty try is recognized. */
+function silentWav(seconds) {
+  const rate = 16000;
+  const samples = rate * seconds;
+  const buf = Buffer.alloc(44 + samples * 2);
+  buf.write("RIFF", 0);
+  buf.writeUInt32LE(36 + samples * 2, 4);
+  buf.write("WAVE", 8);
+  buf.write("fmt ", 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); // PCM
+  buf.writeUInt16LE(1, 22); // mono
+  buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36);
+  buf.writeUInt32LE(samples * 2, 40);
+  return buf;
+}
+
 async function post(route, body) {
   const t0 = Date.now();
   const res = await fetch(`${base}${route}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -123,6 +177,7 @@ const scores = {};
 const jobs = [
   ...config.clips.map((c) => ({ kind: "clip", item: c })),
   ...(config.drafts ?? []).map((d) => ({ kind: "draft", item: d })),
+  ...(config.drillChecks ?? []).map((d) => ({ kind: "drill", item: d })),
 ];
 
 // Run in small batches to stay friendly with rate limits.
@@ -130,6 +185,20 @@ for (let i = 0; i < jobs.length; i += 3) {
   const batch = jobs.slice(i, i + 3);
   const outcomes = await Promise.all(
     batch.map(async ({ kind, item }) => {
+      if (kind === "drill") {
+        let audio;
+        if (item.silenceSeconds) audio = silentWav(item.silenceSeconds);
+        else {
+          const wav = path.join(here, ".clips", `${item.sameAudioAs}.wav`);
+          if (!fs.existsSync(wav)) return { kind, item, error: `missing ${wav}; run eval/make-clips.ps1` };
+          audio = fs.readFileSync(wav);
+        }
+        const res = await post("/api/drill-check", {
+          audio: audio.toString("base64"), mimeType: "audio/wav", drill: item.drill,
+          scenario: item.scenario, question: item.question, preferences: item.preferences, attempt: 1,
+        });
+        return { kind, item, ...res };
+      }
       if (kind === "clip") {
         const wav = path.join(here, ".clips", `${item.sameAudioAs ?? item.id}.wav`);
         if (!fs.existsSync(wav)) return { kind, item, error: `missing ${wav}; run eval/make-clips.ps1` };
@@ -155,7 +224,7 @@ for (let i = 0; i < jobs.length; i += 3) {
     }
     if (o.kind === "clip") scores[o.item.id] = o.json.overallScore;
     fs.writeFileSync(path.join(outDir, `${o.item.id}.json`), JSON.stringify({ input: o.item, output: o.json }, null, 2));
-    for (const c of checkReport(o.item, o.json, o.kind)) {
+    for (const c of o.kind === "drill" ? checkDrill(o.item, o.json) : checkReport(o.item, o.json, o.kind)) {
       if (c.ok) console.log(`  PASS  ${c.name}`);
       else {
         if (c.level === "FAIL") failures++; else warnings++;

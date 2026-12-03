@@ -31,6 +31,7 @@ import { COME_ACROSS_OPTIONS, KEY_MESSAGE_MAX } from "@/lib/preferences";
 import { DEFAULT_SCENARIO, SCENARIOS, formatSecondsRange, getScenario } from "@/lib/scenarios";
 import { saveSession } from "@/lib/sessions";
 import { MAX_AUDIO_BYTES, RECORDING_BITS_PER_SECOND, TOO_LARGE_TIP, formatMegabytes } from "@/lib/audio-limits";
+import { blobToBase64, pickMimeType } from "@/lib/audio-client";
 import { cn, formatTime } from "@/lib/utils";
 
 interface UsageInfo {
@@ -44,28 +45,6 @@ type Status = "idle" | "recording" | "recorded" | "analyzing";
 
 const MAX_RECORDING_SECONDS = 10 * 60;
 const PROMPT_MAX = 2000;
-
-function pickMimeType(): string | undefined {
-  if (typeof MediaRecorder === "undefined") return undefined;
-  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
-  return candidates.find((t) => MediaRecorder.isTypeSupported(t));
-}
-
-/** Audio goes to the coach as Base64 inside JSON (never FormData). */
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result;
-      if (typeof result !== "string") return reject(new Error("Failed to read audio."));
-      // readAsDataURL returns "data:<mime>;base64,<payload>"; send only the payload.
-      const idx = result.indexOf(",");
-      resolve(idx === -1 ? result : result.slice(idx + 1));
-    };
-    reader.onerror = () => reject(reader.error ?? new Error("Failed to read audio."));
-    reader.readAsDataURL(blob);
-  });
-}
 
 export default function PracticeStudioPage() {
   const router = useRouter();

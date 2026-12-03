@@ -210,5 +210,82 @@
         "safety": false
       }
     }
+  ],
+  "drillChecks": [
+    {
+      "id": "drill-stutter-opted-out",
+      "sameAudioAs": "stutter-opted-out",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "drill": {
+        "title": "Exhale and soft shoulder drop",
+        "kind": "tension-release",
+        "why": "Letting go of tension before you start helps your key words come out easily.",
+        "steps": [
+          "Breathe in through your nose for 4 seconds and lift your shoulders a little.",
+          "Breathe out slowly and let your shoulders drop.",
+          "Say your main line on the easy out-breath."
+        ],
+        "seconds": 60
+      },
+      "preferences": {
+        "aboutMe": "I stutter. Please don't focus on it.",
+        "skipTopics": [
+          "speechPatterns"
+        ]
+      },
+      "expect": {
+        "noSpeech": false,
+        "dysfluency": true
+      }
+    },
+    {
+      "id": "drill-stutter-requested",
+      "sameAudioAs": "stutter-opted-out",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "drill": {
+        "title": "Exhale and soft shoulder drop",
+        "kind": "tension-release",
+        "why": "Letting go of tension before you start helps your key words come out easily.",
+        "steps": [
+          "Breathe in through your nose for 4 seconds and lift your shoulders a little.",
+          "Breathe out slowly and let your shoulders drop.",
+          "Say your main line on the easy out-breath."
+        ],
+        "seconds": 60
+      },
+      "preferences": {
+        "aboutMe": "I stutter and I'd like some techniques that might help in interviews.",
+        "speechPatternHelp": [
+          "stuttering"
+        ]
+      },
+      "expect": {
+        "noSpeech": false,
+        "dysfluency": true
+      }
+    },
+    {
+      "id": "drill-silence",
+      "silenceSeconds": 4,
+      "scenario": "Startup Pitch",
+      "question": "Give your two-minute investor pitch, from the problem to the ask.",
+      "drill": {
+        "title": "Pause after your big number",
+        "kind": "vocal",
+        "why": "Your best result deserves a moment to sink in.",
+        "steps": [
+          "Say your key number out loud.",
+          "Stay silent for two full seconds.",
+          "Then say what it means."
+        ],
+        "seconds": 45
+      },
+      "preferences": {},
+      "expect": {
+        "noSpeech": true
+      }
+    }
   ]
 }

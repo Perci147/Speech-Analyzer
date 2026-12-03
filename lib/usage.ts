@@ -48,6 +48,11 @@ export function draftCaller(caller: Caller): Caller {
   return { ...caller, key: `${caller.key}:draft`, limit: caller.limit * 5 };
 }
 
+/** Drill checks are short recordings, so they get their own counter with three times the allowance. */
+export function drillCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:drill`, limit: caller.limit * 3 };
+}
+
 /** Limits are only enforced when the Supabase secret key is configured. */
 export function usageLimitsEnabled(): boolean {
   return getSupabaseAdminClient() !== null;

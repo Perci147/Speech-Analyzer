@@ -13,6 +13,10 @@ export const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
  */
 export const RECORDING_BITS_PER_SECOND = 32_000;
 
+/** Drill tries are capped at 90 seconds (about 360 KB at 32 kbps); this leaves plenty of headroom. */
+export const MAX_DRILL_SECONDS = 90;
+export const MAX_DRILL_BYTES = 1024 * 1024;
+
 export function formatMegabytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);
   return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;

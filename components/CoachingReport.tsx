@@ -27,6 +27,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import DrillPractice from "@/components/DrillPractice";
 import SupportResources from "@/components/SupportResources";
 import WarmUp from "@/components/WarmUp";
 import { COMFORT_LABELS, ReflectionCard } from "@/components/ResultsV2";
@@ -376,6 +377,15 @@ export default function CoachingReport({
               >
                 <Play className="h-4 w-4" /> Do this drill now
               </button>
+              {!a.safety?.concern && (
+                <DrillPractice
+                  drill={exercise}
+                  scenario={session.scenario}
+                  question={session.customQuestion}
+                  intent={session.intent}
+                  prefs={prefs}
+                />
+              )}
             </section>
           )}
         </>

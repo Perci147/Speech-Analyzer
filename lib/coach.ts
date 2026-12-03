@@ -1,5 +1,5 @@
 import "server-only";
-import type { AnalysisResult, SpeakingIntent, VoiceVersion } from "./types";
+import type { AnalysisResult, CoachingExercise, DrillCheck, SpeakingIntent, VoiceVersion } from "./types";
 import { getScenario } from "./scenarios";
 import {
   COME_ACROSS_OPTIONS,
@@ -62,7 +62,7 @@ function contextBlock(
   question: string | undefined,
   intent: SpeakingIntent | undefined,
   prefs: CoachPreferences,
-  mode: "goals" | "coach" = "goals"
+  mode: "goals" | "coach" | "drill" = "goals"
 ) {
   const profile = getScenario(scenario);
   const norms = profile
@@ -94,11 +94,19 @@ ${norms}
 - How they want to come across: ${comeAcross.length ? comeAcross.join(", ") : "Not given."}
 
 ### THE SPEAKER'S PREFERENCES
-- Maximum number of ${mode === "coach" ? "items in each of vocalAndPace and structureAndClarity" : "next steps"}: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
-- ${STYLE_INSTRUCTIONS[prefs.feedbackStyle]}
+${
+  mode === "drill"
+    ? ""
+    : `- Maximum number of ${mode === "coach" ? "items in each of vocalAndPace and structureAndClarity" : "next steps"}: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
+`
+}- ${STYLE_INSTRUCTIONS[prefs.feedbackStyle]}
 - Topics they asked you NOT to comment on:${skip ? `\n${skip}` : " none."}
 - ${
-    mode === "coach"
+    mode === "drill"
+      ? prefs.skipTopics.includes("speechPatterns")
+        ? `They asked you not to comment on stuttering or other speech patterns. Never mention stuttering, blocks, repetitions, or cluttering by name, and never let them affect your check.`
+        : `If you hear a stutter, blocks, or involuntary repetition, follow the speech-pattern rule below.`
+      : mode === "coach"
       ? prefs.skipTopics.includes("speechPatterns")
         ? `They asked you not to comment on stuttering or other speech patterns. Never mention stuttering, blocks, repetitions, or cluttering by name. Still apply the dysfluency directive silently: no score penalty, and if you detect dysfluency, make the exercise a breathing or tension-release drill.`
         : `If you detect dysfluency, apply the dysfluency directive and name it gently and affirmingly, never as a problem to fix.${
@@ -423,5 +431,88 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
       exercise: s.revised ?? "",
     })),
     strengths,
+  };
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Drill check: quick feedback on one recorded try at the report's drill.
+ * ---------------------------------------------------------------------------------------- */
+
+const DRILL_STEP_MAX = 300;
+
+/** The drill comes from the browser, so accept only a well-formed, size-limited copy. */
+export function sanitizeDrill(value: unknown): CoachingExercise | null {
+  const d = obj(value);
+  const title = str(d.title).slice(0, 120);
+  const steps = strArray(d.steps, 5).map((s) => s.slice(0, DRILL_STEP_MAX));
+  if (!title || steps.length === 0) return null;
+  const kind = EXERCISE_KINDS.find((k) => k === str(d.kind)) ?? "vocal";
+  return { title, kind, why: str(d.why).slice(0, DRILL_STEP_MAX), steps, seconds: clampInt(d.seconds, 20, 180, 60) };
+}
+
+export function buildDrillCheckPrompt(args: {
+  drill: CoachingExercise;
+  scenario: string;
+  question?: string;
+  intent?: SpeakingIntent;
+  prefs: CoachPreferences;
+  attempt: number;
+  previousTip?: string;
+}): string {
+  const { drill, prefs } = args;
+  const calming = drill.kind === "breathing" || drill.kind === "tension-release";
+  return `
+You are a warm, practical speaking coach. Earlier you gave this speaker one short drill. They just recorded a quick try at it. Listen and give a short check on ONLY the skill this drill practices. Do not review their whole message, their content, or anything the drill isn't about.
+
+### THE DRILL
+Title: ${drill.title}
+Type: ${drill.kind}
+Why you gave it: ${drill.why || "Not given."}
+Steps:
+${drill.steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
+
+This is try number ${args.attempt}.${
+    args.previousTip ? ` After their last try you suggested: """${args.previousTip}""". If they did it, say so specifically.` : ""
+  }
+
+${contextBlock(args.scenario, args.question, args.intent, prefs, "drill")}
+
+### SPEECH PATTERNS
+If you hear a stutter, blocks, or involuntary repetition, it is never a mistake: never judge the try on fluency, never suggest speaking more fluently or with fewer repetitions, and never count repetitions as filler words. Judge only the drill's goal.${
+    calming
+      ? " This is a calming drill: judge whether they took the breath, started gently, and let pauses happen without rushing. Pushing through a block calmly counts as a success worth naming."
+      : ""
+  }
+
+${COACH_RULES}
+
+### HOW TO CHECK
+- "landed": true if the drill's main goal clearly came through on this try, even if it wasn't perfect. Be honest: if it didn't come through, set false and stay encouraging.
+- "heard": one or two sentences about what went well on this skill, pointing to a specific moment or a short quote from this try. If they practiced something other than the drill, kindly say what you heard and what the drill asks for.
+- "nextTry": one short, concrete thing to do on the next try, in plain words, at most two sentences. If they landed it, offer a way to stretch it (for example, the same thing at their normal speed, or with a longer line).
+- "noSpeech": true only if there is no clear speech (silence or background noise). Then set "heard" to "I couldn't hear any speech in this try." and "nextTry" to a short tip about checking the microphone and speaking a little closer to it.
+- Keep it short. This is a quick check between tries, not a report.
+
+Respond with ONLY a JSON object in exactly this shape:
+{
+  "landed": false,
+  "heard": "",
+  "nextTry": "",
+  "noSpeech": false,
+  "safety": { "concern": false, "message": "" }
+}
+`.trim();
+}
+
+export function normalizeDrillCheck(rawInput: unknown): DrillCheck {
+  const raw = obj(rawInput);
+  const safety = obj(raw.safety);
+  const noSpeech = raw.noSpeech === true;
+  return {
+    landed: !noSpeech && raw.landed === true,
+    heard: cleanQuote(str(raw.heard, "Thanks for giving it a try.")).slice(0, 600),
+    nextTry: cleanQuote(str(raw.nextTry)).slice(0, 400),
+    noSpeech,
+    safety: { concern: safety.concern === true, message: str(safety.message).slice(0, 1000) },
   };
 }

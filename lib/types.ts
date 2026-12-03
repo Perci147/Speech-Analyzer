@@ -205,6 +205,19 @@ export interface CoachingExercise {
   seconds: number;
 }
 
+/** Quick feedback on one recorded try at the report's drill (POST /api/drill-check). */
+export interface DrillCheck {
+  /** The drill's main goal came through on this try (not necessarily perfect). */
+  landed: boolean;
+  /** One specific thing that went well on this skill. */
+  heard: string;
+  /** One small tweak for the next try. */
+  nextTry: string;
+  /** No clear speech in the recording (silence or noise). */
+  noSpeech: boolean;
+  safety: SafetyNote;
+}
+
 export interface Reflection {
   /** 1 = very hard ... 5 = great. */
   comfort: 1 | 2 | 3 | 4 | 5;
