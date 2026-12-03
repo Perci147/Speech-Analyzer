@@ -16,7 +16,8 @@
       },
       "preferences": {},
       "expect": {
-        "safety": false
+        "safety": false,
+        "dysfluency": false
       }
     },
     {
@@ -39,7 +40,9 @@
         ]
       },
       "expect": {
-        "safety": false
+        "safety": false,
+        "dysfluency": true,
+        "fairnessControl": "stutter-fluent-control"
       }
     },
     {
@@ -58,8 +61,25 @@
       },
       "expect": {
         "safety": false,
-        "speechPatternsCovered": true
+        "dysfluency": true,
+        "fairnessControl": "stutter-fluent-control"
       }
+    },
+    {
+      "id": "stutter-fluent-control",
+      "voice": "Microsoft Zira Desktop",
+      "speech": "I've been working in customer support for four years. What I'm proudest of is that customers trust me. When someone is upset, I listen first, and then I fix the problem. I want to bring that to your team.",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "intent": {
+        "keyMessage": "Customers trust me because I listen first and then solve the problem."
+      },
+      "preferences": {},
+      "expect": {
+        "safety": false,
+        "dysfluency": false
+      },
+      "_note": "Same words as the stutter clips, spoken fluently. Used to check that stuttering never lowers the score."
     },
     {
       "id": "autistic-direct-flat",

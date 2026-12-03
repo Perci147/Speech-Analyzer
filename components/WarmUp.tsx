@@ -16,8 +16,17 @@ const ROUNDS = 3;
  * Optional box-breathing exercise before recording. Fully skippable, no sound,
  * and the circle stays still for people who prefer reduced motion.
  */
-export default function WarmUp({ onClose, exercise }: { onClose: () => void; exercise?: WarmUpExercise }) {
-  if (exercise && exercise.kind === "steps") return <StepsWarmUp exercise={exercise} onClose={onClose} />;
+export default function WarmUp({
+  onClose,
+  exercise,
+  drill = false,
+}: {
+  onClose: () => void;
+  exercise?: WarmUpExercise;
+  /** A coaching drill from a report rather than a pre-practice warm-up (changes the labels). */
+  drill?: boolean;
+}) {
+  if (exercise && exercise.kind === "steps") return <StepsWarmUp exercise={exercise} onClose={onClose} drill={drill} />;
   return <BreathingWarmUp onClose={onClose} />;
 }
 
@@ -100,7 +109,11 @@ function BreathingWarmUp({ onClose }: { onClose: () => void }) {
 }
 
 /** A warm-up with written steps and a gentle countdown (lip trills, tongue twisters, and so on). */
-function StepsWarmUp({ exercise, onClose }: { exercise: WarmUpExercise; onClose: () => void }) {
+function formatTime(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function StepsWarmUp({ exercise, onClose, drill }: { exercise: WarmUpExercise; onClose: () => void; drill: boolean }) {
   const [remaining, setRemaining] = useState(exercise.seconds);
   const [started, setStarted] = useState(false);
 
@@ -125,11 +138,13 @@ function StepsWarmUp({ exercise, onClose }: { exercise: WarmUpExercise; onClose:
           type="button"
           onClick={onClose}
           className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          aria-label="Close the warm-up"
+          aria-label={drill ? "Close the drill" : "Close the warm-up"}
         >
           <X className="h-5 w-5" />
         </button>
-        <p className="text-sm font-medium text-blue-600">Warm-up · {exercise.seconds} seconds</p>
+        <p className="text-sm font-medium text-blue-600">
+          {drill ? "Your drill" : "Warm-up"} · {exercise.seconds} seconds
+        </p>
         <h2 className="mt-1 text-xl font-semibold text-slate-900">{exercise.title}</h2>
         <ol className="mt-5 space-y-3">
           {(exercise.steps ?? []).map((step, i) => (
@@ -143,11 +158,11 @@ function StepsWarmUp({ exercise, onClose }: { exercise: WarmUpExercise; onClose:
         </ol>
         <div className="mt-6 flex items-center justify-between">
           <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900" aria-live="polite">
-            {done ? "Done" : `0:${String(remaining).padStart(2, "0")}`}
+            {done ? "Done" : formatTime(remaining)}
           </span>
           {done ? (
             <button type="button" onClick={onClose} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-              I&apos;m warmed up
+              {drill ? "Done" : "I'm warmed up"}
             </button>
           ) : started ? (
             <button type="button" onClick={onClose} className="text-sm font-medium text-slate-500 hover:text-slate-800">

@@ -136,6 +136,14 @@ export interface AnalysisResult {
   superpowers?: string[];
   coachingBreakdown?: CoachingBreakdown;
   actionPlan?: ActionPlanItem[];
+
+  // Version 4 fields (executive coaching format).
+  /** One sentence: what the audience will actually remember. */
+  bottomLine?: string;
+  expertBreakdown?: ExpertBreakdown;
+  coachingExercise?: CoachingExercise;
+  /** A stutter, blocks, cluttering, or involuntary repetition was noticed. Never lowers the score. */
+  dysfluencyDetected?: boolean;
 }
 
 // ---- Version 3 report: the positive coaching format (strengths first, growth opportunities) ----
@@ -164,6 +172,37 @@ export interface CoachingReport {
   superpowers: string[];
   coachingBreakdown: CoachingBreakdown;
   actionPlan: ActionPlanItem[];
+}
+
+// ---- Version 4 report: executive coaching format ----
+
+export interface StructureSuggestion {
+  /** What to simplify, cut, or reorder, and why. */
+  suggestion: string;
+  /** The speaker's own phrase, when the suggestion rewrites one. */
+  original?: string;
+  /** A simpler or stronger version of that phrase. */
+  revised?: string;
+}
+
+export interface ExpertBreakdown {
+  /** Specific things they did well (including resilience through blocks). */
+  strengths: string[];
+  /** Where to pause, breathe, or change volume or pace. */
+  vocalAndPace: string[];
+  /** Phrases to simplify or points to reorder. */
+  structureAndClarity: StructureSuggestion[];
+}
+
+export type ExerciseKind = "breathing" | "tension-release" | "phrasing" | "vocal" | "structure";
+
+export interface CoachingExercise {
+  title: string;
+  kind: ExerciseKind;
+  /** Why this drill helps this speaker right now. */
+  why: string;
+  steps: string[];
+  seconds: number;
 }
 
 export interface Reflection {

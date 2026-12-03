@@ -8,9 +8,11 @@ Design mockups for the dashboard, Practice Studio, and coaching report are in `d
 
 The coach's instructions live in `lib/coach.ts` (`buildCoachPrompt`) and follow these principles:
 
-- **Strengths first.** Every report opens with a specific, encouraging hook and the speaker's "superpowers" before any critique.
-- **Growth opportunities, not mistakes.** Tone, cadence, pauses, filler words, and clarity (including speech patterns such as stuttering) are framed as areas to grow, never as defects.
-- **Actionable advice.** Each growth opportunity pairs what the coach noticed with a specific, positive exercise.
+- **The bottom line.** Every report leads with one sentence saying what the audience will actually remember, then an encouraging hook and an overall score (0-100) for clarity, conviction, structure, and audience empathy.
+- **Expert breakdown.** Named strengths, vocal and pace notes (where to pause, breathe, slow down, or change volume), and structure and clarity fixes that quote the speaker's words and offer a simpler version they can save to their phrasebook.
+- **One drill.** Each report ends with one short exercise (30-120 seconds) the speaker can run on the spot with a timer.
+- **Direct about content, supportive of voice.** When the coach hears a stutter, blocks, cluttering, or involuntary repetition, it never lowers the score and never tells the speaker to fix their fluency. It focuses on their ideas and conviction, the drill becomes breathing or tension release, and quotes of their words leave out the repetitions.
+- **Proven methods, no name-dropping.** The coaching draws on well-known public speaking methods (structure and clarity, executive presence, vocal dynamics and pauses, plain bottom-line language, and energy and conviction) without naming or quoting the people behind them.
 - **Fair and kind.** Accents and dialects are never penalized, and stigmatizing words and stock praise are banned.
 - **Your preferences.** How much feedback, gentle or direct style, topics to skip (including speech patterns), whether to show scores, and extra exercises (`lib/preferences.ts`, page `/settings`).
 - **Safety first.** If someone describes being unsafe, the coach puts their safety first and the app shows verified support resources instead of a score.
@@ -67,7 +69,7 @@ Supabase's built-in email sender is meant for testing: it sends only a few email
 - **`/`** (Coach) is the dashboard: a daily warm-up and tip of the day (`lib/coaching-content.ts`), progress tiles, the scenario library, recent practice, and your next focus.
 - **`/practice`** (Practice Studio) picks one of 11 scenarios in `lib/scenarios.ts` (each with a coach's game plan, common delivery expectations, and preloaded prompts) and a target prompt. It captures audio with `MediaRecorder` while a Web Audio `AnalyserNode` drives a live canvas waveform, or accepts an uploaded file. `/record` redirects here.
 - The audio Blob is converted to Base64 with `FileReader.readAsDataURL()` and posted as JSON to **`/api/coach`** (no `FormData`). Audio is capped at 3 MB (`lib/audio-limits.ts`) so requests stay under Vercel's 4.5 MB body limit; recordings use 32 kbps Opus, which fits the 10-minute maximum.
-- The coach route sends the audio as `inlineData` to `gemini-3.5-flash`, falling back to `gemini-3.6-flash` (override with `GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`), with `responseMimeType: "application/json"`. The response is normalized to a fixed schema: `encouragingHook`, `confidenceScore`, `transcript`, `superpowers`, `coachingBreakdown`, and `actionPlan`, plus `metrics` and `safety`.
+- The coach route sends the audio as `inlineData` to `gemini-3.5-flash`, falling back to `gemini-3.6-flash` (override with `GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`), with `responseMimeType: "application/json"`. The response is normalized to a fixed schema (report version 4): `overallScore`, `encouragingHook`, `bottomLine`, `expertBreakdown` (`strengths`, `vocalAndPace`, `structureAndClarity`), `coachingExercise`, `dysfluencyDetected`, and `transcript`, plus `metrics` and `safety`.
 - Sessions are saved with a `uuidv4()` id and ISO timestamp, to the signed-in user's account (Supabase, protected by Row Level Security) or to `localStorage` for guests, and the user lands on the coaching report at **`/results/[id]`**. Sessions saved in earlier formats keep their original layouts.
 - **`/history`** lists every session with progress stats. Signed-in users can move sessions saved on the device into their account.
 - Optional extras in the Practice Studio: set an intention (the message to land and how to come across), **Write it first** (`/api/draft`) to shape a draft, and a calm-minute breathing warm-up.

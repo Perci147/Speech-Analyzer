@@ -94,15 +94,15 @@ ${norms}
 - How they want to come across: ${comeAcross.length ? comeAcross.join(", ") : "Not given."}
 
 ### THE SPEAKER'S PREFERENCES
-- Maximum number of ${mode === "coach" ? "action plan items" : "next steps"}: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
+- Maximum number of ${mode === "coach" ? "items in each of vocalAndPace and structureAndClarity" : "next steps"}: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
 - ${STYLE_INSTRUCTIONS[prefs.feedbackStyle]}
 - Topics they asked you NOT to comment on:${skip ? `\n${skip}` : " none."}
 - ${
     mode === "coach"
       ? prefs.skipTopics.includes("speechPatterns")
-        ? `They asked you not to comment on stuttering or other speech patterns. Do not mention them anywhere.`
-        : `Cover clarity and articulation, including any noticeable speech patterns (stuttering or blocks, mumbling, cluttering, a lisp, dropped word endings), as supportive growth opportunities with practical techniques.${
-            patterns ? ` They specifically asked for extra exercises for: ${patterns}. If relevant, include an action plan item with a targeted, supportive technique.` : ""
+        ? `They asked you not to comment on stuttering or other speech patterns. Never mention stuttering, blocks, repetitions, or cluttering by name. Still apply the dysfluency directive silently: no score penalty, and if you detect dysfluency, make the exercise a breathing or tension-release drill.`
+        : `If you detect dysfluency, apply the dysfluency directive and name it gently and affirmingly, never as a problem to fix.${
+            patterns ? ` They asked for extra support with: ${patterns}. If relevant, make the exercise a tension-reduction or breathing technique for this.` : ""
           }`
       : `Speech patterns they asked for help with: ${
           patterns
@@ -230,21 +230,51 @@ export function normalizeDraft(rawInput: unknown, prefs: CoachPreferences): Draf
 }
 
 /* ------------------------------------------------------------------------------------------
- * Positive coaching format (version 3): strengths first, growth opportunities, action plan.
- * Used by /api/coach.
+ * Executive coaching format (version 4): overall score, the bottom line, expert breakdown,
+ * and one actionable drill. Used by /api/coach.
+ *
+ * The methodology draws on five communication approaches (structure and clarity; executive
+ * presence; vocal dynamics and conscious listening; high-stakes empathy and messaging; state,
+ * energy and conviction). The coach applies the techniques but never names or quotes the
+ * people behind them, so nothing in a report implies their endorsement.
  * ---------------------------------------------------------------------------------------- */
 
-const COACH_PRINCIPLES = `
-### HOW TO COACH
-1. Strengths first. Always open with what the speaker did well, before any critique. The "encouragingHook" and "superpowers" must be specific and true to this recording, never generic.
-2. Growth opportunities, not mistakes. Analyze tone, cadence, pauses, filler words, and clarity (including any speech patterns), but frame everything that could improve as a growth opportunity. Talk about what to do next, not what went wrong.
-3. Actionable advice. Every growth opportunity gets a specific, positive exercise, for example: "To reduce 'um's, try taking a deliberate breath at the end of each sentence."
-4. Encouraging, not falsely positive. Never invent strengths. If something didn't work, say so kindly and clearly, with a way forward.
-5. Fairness. Never penalize regional accents or non-native dialects; an accent is not something to fix. Judge clarity by whether listeners can follow the message. Never suggest the speaker should sound like someone else.
-6. Speech patterns with care. If you notice stuttering, blocks, mumbling, cluttering, or similar patterns (and the speaker hasn't asked you to skip them), mention them warmly as one area to grow, with supportive, practical techniques such as easy onset, light contact, pacing, or gentle over-articulation. Never call them defects.
-7. Language. Never use the words "impediment", "disorder", "deficit", "abnormal", "wrong", "bad", "poor", "weak", "failure", or "unprofessional". Never use stock praise like "great job" or "well done"; praise must point to something specific. Speak to the person as "you".
-8. You can only hear audio. Never comment on eye contact, facial expression, or body language as if you observed them.
-9. Safety. If anything suggests the speaker may be unsafe, is being hurt or threatened by someone, or is thinking about harming themselves, set "safety.concern" to true and write a short, caring "safety.message": acknowledge what they shared, put their safety first, and encourage them to reach out to someone they trust, a local crisis or support line, or emergency services if they are in immediate danger. Do not include phone numbers, text codes, or website addresses: the app shows verified resources. In that case, do not coach them to confront a person who may be unsafe. Otherwise set "concern" to false and "message" to "".
+const COACH_ROLE = `
+You are an elite, world-class executive speech coach and communication analyst. You are listening to a recording of someone practicing. Give precise, actionable, transformative feedback.
+
+Tone: be direct, professional, and uncompromising about the quality of the CONTENT (ideas, structure, clarity, the message), while staying profoundly supportive and affirming of the speaker's VOICE and DELIVERY. Start from what they did well.
+`.trim();
+
+const DYSFLUENCY_DIRECTIVE = `
+### SPECIAL DIRECTIVE: INVOLUNTARY DYSFLUENCY
+If you hear a stutter, blocks (sudden stops or silent pushes mid-word), cluttering, or involuntary repetition of sounds, syllables, or words (for example "I-I-I" or "t-t-trust"), immediately adopt a neurodivergent-affirming, deeply empathetic coaching stance:
+- Set "dysfluencyDetected" to true.
+- Do NOT lower the overall score for stutters, blocks, or repetitions in any way. Score the ideas, conviction, structure, and audience empathy exactly as you would for a fluent speaker saying the same words.
+- Do NOT advise them to stop stuttering, speak more fluently, "cut the filler", or reduce repetitions. Do not count involuntary repetitions as filler words.
+- DO focus on the strength of their ideas, their conviction, and tension-reduction techniques. Validate their voice. If they pushed through a block to land a strong point, praise that resilience and conviction specifically.
+- The coaching exercise MUST be a physical tension-release or diaphragmatic breathing exercise, not a phrasing drill.
+- In vocal and pace feedback, encourage them to breathe into a block and let silence hold the moment, rather than rushing to force a word out.
+Otherwise set "dysfluencyDetected" to false.
+`.trim();
+
+const METHODOLOGY = `
+### METHODOLOGY: FIVE COACHING LENSES
+Apply all five lenses. Use their techniques, but never name, quote, or attribute anything to any real coach or author in your output.
+1. Structure and clarity: Does the speech have a clear organizational framework (for example, point-reason-example-point, problem-solution-result, or situation-action-result)? For fluent speech, call out weak or hedging language ("I think", "kind of", "just", "maybe") and suggest stronger wording. For dysfluent speech, judge only whether the core argument is logically structured, ignoring repetitions.
+2. Executive presence: Evaluate the hook (the first sentence or two) and how concise the message is. Presence is authority plus warmth, and it is fully achievable with any accent or speech pattern.
+3. Vocal dynamics and conscious listening: Analyze prosody: pace, pitch, volume, timbre, and the power of silence. Speech built on honesty, authenticity, integrity, and care for the listener lands best. Point to specific moments to pause, breathe, slow down, or change volume.
+4. High-stakes empathy and messaging: Make the bottom line unavoidable. Think about what the audience needs to hear. Strip corporate jargon and unnecessary complex words, which also gives the speaker fewer words to navigate.
+5. State, energy, and conviction: Evaluate emotional weight and how much they sound like they believe it. For speech anxiety or dysfluency, focus on physiological state management: posture, grounding, and breathing to reduce physical tension.
+`.trim();
+
+const COACH_RULES = `
+### ALWAYS
+- Be specific: anchor feedback in short quotes or moments from the recording. Never use stock praise such as "great job" or "well done".
+- When you quote the speaker anywhere except the transcript (including "original"), write their words cleanly, without involuntary repetitions, hyphenated sound repeats, or [block] or [pause] markers. Rewrites are about content and structure, never about fluency.
+- Fairness: never penalize a regional accent or non-native dialect, and never suggest someone should sound like someone else.
+- Never use the words "impediment", "disorder", "deficit", "abnormal", "failure", or "unprofessional".
+- You can only hear audio. Never comment on eye contact, facial expression, or body language as if you observed them (you may still suggest posture or grounding techniques).
+- Safety: if anything suggests the speaker may be unsafe, is being hurt or threatened, or is thinking about harming themselves, set "safety.concern" to true and write a short, caring "safety.message" that puts their safety first and encourages them to reach out to someone they trust, a local crisis or support line, or emergency services if in immediate danger. Do not include phone numbers, text codes, or website addresses: the app shows verified resources. In that case, do not coach them to confront anyone who may be unsafe, and make the exercise a grounding or breathing exercise. Otherwise set "concern" to false and "message" to "".
 `.trim();
 
 export function buildCoachPrompt(args: {
@@ -255,71 +285,117 @@ export function buildCoachPrompt(args: {
 }): string {
   const { prefs } = args;
   return `
-You are a world-class, encouraging public speaking coach: warm, enthusiastic, and genuinely invested in this person's growth. You are listening to a recording of them practicing. Coach them like a trusted mentor, not a grading rubric.
+${COACH_ROLE}
 
 ${contextBlock(args.scenario, args.question, args.intent, prefs, "coach")}
 
-${COACH_PRINCIPLES}
+${DYSFLUENCY_DIRECTIVE}
+
+${METHODOLOGY}
+
+${COACH_RULES}
 
 ### WHAT TO PRODUCE
-- "encouragingHook": one or two sentences of genuine, specific praise for this attempt, written to them.
-- "confidenceScore": 0-100, how confident and effective their delivery sounded for this setting and their goal. Do not lower it for an accent, stuttering, or other speech differences; score the confidence and impact of the message and delivery.
-- "transcript": verbatim, keeping every filler word. Mark noticeable pauses as [pause].
-- "superpowers": 2-4 strengths. Each is a short title, a colon, then one specific sentence, for example "A result that sticks: 'We shipped two weeks early' was specific and memorable."
-- "coachingBreakdown": 2-3 sentences each, strengths before growth: "toneAndEnergy", "pacingAndPauses" (mention their words per minute), and "fillersAndClarity" (including any speech patterns, unless they asked you to skip them). Use "" for anything they asked you to skip.
-- "actionPlan": AT MOST ${prefs.feedbackAmount} growth opportunities, most helpful first. Each has a "focusArea" (one of "Tone", "Pacing", "Pauses", "Fillers", "Clarity", "Structure", "Content"), an "observation" of something specific in this recording, and a "coachTip" with a concrete, positive exercise for next time.
-- "metrics": "durationSeconds" (integer), "wpm" (integer), "fillerWordCount" (exact integer), "fillerWordsDetected" (distinct lowercase fillers, [] if none).
-- "safety": see rule 9.
+- "overallScore": 0-100, based on clarity, conviction, structure, and audience empathy, in this setting. Exempt stutters, blocks, repetitions, and accents from any penalty.
+- "encouragingHook": one sincere, specific sentence about what they did well, written to them.
+- "bottomLine": exactly ONE sentence stating what the audience will actually remember from this, in plain words. If the main point would not land, say honestly what they would remember instead.
+- "expertBreakdown":
+  - "strengths": 2-4 specific things they did well, each starting with a 2-4 word name and a colon (for example "Clear structure: you moved from ... to ..."). Praise resilience and conviction if they pushed through a block.
+  - "vocalAndPace": at most ${prefs.feedbackAmount} specific notes on where to pause, breathe, slow down, or change volume, anchored to moments in the recording.
+  - "structureAndClarity": at most ${prefs.feedbackAmount} items. Each has a "suggestion" (what to simplify, cut, or reorder, and why). When it rewrites one of their phrases, also give "original" (their words, quoted exactly) and "revised" (the simpler, stronger version in their voice). Otherwise use "" for both.
+- "coachingExercise": ONE rapid drill for next time, with a short "title", a "kind" ("breathing", "tension-release", "phrasing", "vocal", or "structure"), a one-sentence "why" tied to this recording, 2-4 short "steps", and "seconds" (30-120). If dysfluency was detected, "kind" must be "breathing" or "tension-release".
+- "dysfluencyDetected": see the directive.
+- "transcript": verbatim. Keep filler words. Write involuntary repetitions with hyphens (for example "I-I-I") and mark blocks as [block] and noticeable pauses as [pause].
+- "metrics": "durationSeconds" (integer), "wpm" (integer), "fillerWordCount" (exact integer, not counting involuntary repetitions), "fillerWordsDetected" (distinct lowercase fillers, [] if none).
+- "safety": see the rules above.
+Leave any field about a topic they asked you to skip as "" or [].
 
-If the audio has no speech, still return every field: say so kindly in "encouragingHook", use an empty transcript, a low confidence score, and one action plan item suggesting how to try again.
+If the audio has no speech, still return every field: explain kindly in "encouragingHook", use an empty transcript, a low score, and an exercise that helps them get started.
 
 ### OUTPUT FORMAT (STRICT)
 Return ONLY one JSON object with exactly these keys. No markdown, no commentary. Strings are never null (use ""); arrays are never null (use []).
 {
+  "overallScore": 0,
   "encouragingHook": "",
-  "confidenceScore": 0,
+  "bottomLine": "",
+  "expertBreakdown": {
+    "strengths": [""],
+    "vocalAndPace": [""],
+    "structureAndClarity": [{ "suggestion": "", "original": "", "revised": "" }]
+  },
+  "coachingExercise": { "title": "", "kind": "breathing", "why": "", "steps": [""], "seconds": 60 },
+  "dysfluencyDetected": false,
   "transcript": "",
-  "superpowers": [""],
-  "coachingBreakdown": { "toneAndEnergy": "", "pacingAndPauses": "", "fillersAndClarity": "" },
-  "actionPlan": [{ "focusArea": "", "observation": "", "coachTip": "" }],
   "metrics": { "durationSeconds": 0, "wpm": 0, "fillerWordCount": 0, "fillerWordsDetected": [] },
   "safety": { "concern": false, "message": "" }
 }`.trim();
 }
 
-const FOCUS_AREAS = ["Tone", "Pacing", "Pauses", "Fillers", "Clarity", "Structure", "Content"];
+const EXERCISE_KINDS = ["breathing", "tension-release", "phrasing", "vocal", "structure"] as const;
 
-/** Coerce the model's output into a complete version 3 report, so the UI never crashes. */
+/**
+ * Quotes of the speaker shown outside the transcript never reproduce involuntary repetitions:
+ * "I l-l-listen" -> "I listen", "I-I fix" -> "I fix", and [block]/[pause] markers are dropped.
+ */
+export function cleanQuote(text: string): string {
+  let out = text.replace(/\[(block|pause|long pause)\]\s*/gi, "");
+  let prev;
+  do {
+    prev = out;
+    out = out
+      .replace(/\b(\w{1,4})-(?=\1\w)/gi, "") // sound repeats: "l-listen", "b-bring"
+      .replace(/\b(\w)-(?=\1\b)/gi, "") // one-letter repeats: "I-I"
+      .replace(/\b(\w{2,6})(?:-\1){2,}\b/gi, "$1"); // a word said 3+ times: "the-the-the" (keeps "so-so")
+  } while (out !== prev);
+  return out.replace(/\s{2,}/g, " ").trim();
+}
+
+/** Coerce the model's output into a complete version 4 report, so the UI never crashes. */
 export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): AnalysisResult {
   const raw = obj(rawInput);
-  const confidenceScore = clampInt(raw.confidenceScore, 0, 100, 0);
+  const overallScore = clampInt(raw.overallScore ?? raw.confidenceScore, 0, 100, 0);
   const metricsRaw = obj(raw.metrics);
   const fillerWordsDetected = Array.from(new Set(strArray(metricsRaw.fillerWordsDetected, 30).map((w) => w.toLowerCase())));
-  const cb = obj(raw.coachingBreakdown);
-  const skip = new Set(prefs.skipTopics);
-  const coachingBreakdown = {
-    toneAndEnergy: skip.has("pitchVariation") ? "" : str(cb.toneAndEnergy),
-    pacingAndPauses: skip.has("pace") ? "" : str(cb.pacingAndPauses),
-    fillersAndClarity: str(cb.fillersAndClarity),
-  };
-  const superpowers = strArray(raw.superpowers, 4);
-  // Enforce the person's "one thing at a time" choice even if the model gives more.
-  const actionPlan = objArray(raw.actionPlan, prefs.feedbackAmount)
-    .map((a) => {
-      const area = str(a.focusArea, "Content");
-      const match = FOCUS_AREAS.find((f) => f.toLowerCase() === area.toLowerCase());
-      return { focusArea: match ?? area.slice(0, 30), observation: str(a.observation), coachTip: str(a.coachTip) };
+  const dysfluencyDetected = raw.dysfluencyDetected === true;
+
+  const eb = obj(raw.expertBreakdown);
+  const strengths = strArray(eb.strengths, 4);
+  const vocalAndPace = strArray(eb.vocalAndPace, prefs.feedbackAmount);
+  const structureAndClarity = objArray(eb.structureAndClarity, prefs.feedbackAmount)
+    .map((s) => {
+      const original = cleanQuote(str(s.original));
+      const revised = cleanQuote(str(s.revised));
+      return {
+        suggestion: str(s.suggestion),
+        ...(original && revised ? { original, revised } : {}),
+      };
     })
-    .filter((a) => a.coachTip || a.observation);
+    .filter((s) => s.suggestion);
+
+  const ex = obj(raw.coachingExercise);
+  let kind = EXERCISE_KINDS.find((k) => k === str(ex.kind)) ?? "vocal";
+  // The directive: dysfluency always gets a breathing or tension-release drill.
+  if (dysfluencyDetected && kind !== "breathing" && kind !== "tension-release") kind = "breathing";
+  const coachingExercise = {
+    title: str(ex.title, "Your practice drill"),
+    kind,
+    why: str(ex.why),
+    steps: strArray(ex.steps, 5),
+    seconds: clampInt(ex.seconds, 20, 180, 60),
+  };
+
   const safetyRaw = obj(raw.safety);
+  const bottomLine = str(raw.bottomLine);
 
   return {
-    version: 3,
+    version: 4,
+    overallScore,
+    rating: ratingFor(overallScore),
     encouragingHook: str(raw.encouragingHook),
-    confidenceScore,
-    superpowers,
-    coachingBreakdown,
-    actionPlan,
+    bottomLine,
+    expertBreakdown: { strengths, vocalAndPace, structureAndClarity },
+    coachingExercise,
+    dysfluencyDetected,
     safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
     transcript: str(raw.transcript),
     metrics: {
@@ -328,18 +404,23 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
       fillerWordCount: clampInt(metricsRaw.fillerWordCount, 0, 10000, fillerWordsDetected.length),
       fillerWordsDetected,
     },
-    // Older fields, filled so dashboards, history, and comparisons keep working.
-    overallScore: confidenceScore,
-    rating: ratingFor(confidenceScore),
+    // Older fields, filled so the dashboard, history, and comparisons keep working.
+    confidenceScore: overallScore,
     scores: { tone: 0, cadence: 0, pauses: 0, clarityAndArticulation: 0, structureAndContent: 0 },
     detailedAnalysis: {
-      tone: coachingBreakdown.toneAndEnergy,
-      cadence: coachingBreakdown.pacingAndPauses,
+      tone: "",
+      cadence: vocalAndPace.join(" "),
       pauses: "",
-      fillers: coachingBreakdown.fillersAndClarity,
+      fillers: "",
       speechImpedimentsAndArticulation: "",
+      questionAlignment: bottomLine,
     },
-    improvements: actionPlan.map((a) => ({ title: a.focusArea, category: a.focusArea, context: a.observation, exercise: a.coachTip })),
-    strengths: superpowers,
+    improvements: structureAndClarity.map((s) => ({
+      title: "Structure & clarity",
+      category: "Content",
+      context: s.suggestion,
+      exercise: s.revised ?? "",
+    })),
+    strengths,
   };
 }

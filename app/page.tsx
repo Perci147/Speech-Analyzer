@@ -36,12 +36,20 @@ function titleOf(text: string): string {
 
 function superpowerOf(s: SpeechSession): string | undefined {
   const a = s.analysis;
-  const first = a.superpowers?.[0] ?? a.highlights?.[0]?.why ?? a.strengths?.[0];
-  return first ? titleOf(first) : undefined;
+  const first = a.superpowers?.[0] ?? a.expertBreakdown?.strengths?.[0] ?? a.highlights?.[0]?.why ?? a.strengths?.[0];
+  if (!first) return undefined;
+  const title = titleOf(first);
+  if (title.length <= 48) return title;
+  // Older reports have no short name: cut at a word boundary instead of mid-word.
+  const cut = title.slice(0, 48);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;—-]+$/, "")}…`;
 }
 
 function nextFocusOf(s: SpeechSession): { label: string; tip: string } | undefined {
   const a = s.analysis;
+  if (a.coachingExercise?.title) {
+    return { label: `Your drill: ${a.coachingExercise.title}`, tip: a.coachingExercise.steps[0] ?? a.coachingExercise.why };
+  }
   if (a.actionPlan?.[0]) return { label: a.actionPlan[0].observation || a.actionPlan[0].focusArea, tip: a.actionPlan[0].coachTip };
   if (a.nextSteps?.[0]) return { label: a.nextSteps[0].why || a.nextSteps[0].title, tip: a.nextSteps[0].tryThis };
   if (a.improvements?.[0]) return { label: a.improvements[0].context || a.improvements[0].title, tip: a.improvements[0].exercise };
@@ -173,12 +181,12 @@ export default function CoachDashboard() {
           <Tile label="Practice time" value={`${progress.minutes} min`} sub="Speaking out loud" />
           {progress.confidence !== null ? (
             <Tile
-              label="Confidence"
+              label="Average score"
               value={String(progress.confidence)}
               sub={
                 progress.confidenceGain !== null && progress.confidenceGain > 0
                   ? `Up ${progress.confidenceGain} since you started`
-                  : "Average of your latest sessions"
+                  : "Across your latest sessions"
               }
               good={progress.confidenceGain !== null && progress.confidenceGain > 0}
             />
