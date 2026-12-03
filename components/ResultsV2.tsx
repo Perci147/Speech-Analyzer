@@ -29,7 +29,7 @@ import { listSessions, saveReflection } from "@/lib/sessions";
 import type { Reflection, SpeechSession } from "@/lib/types";
 import { cn, formatDate, formatTime, scoreBg } from "@/lib/utils";
 
-const COMFORT_LABELS: Record<Reflection["comfort"], string> = {
+export const COMFORT_LABELS: Record<Reflection["comfort"], string> = {
   1: "Really hard",
   2: "Hard",
   3: "Okay",
@@ -59,7 +59,7 @@ function Card({
   );
 }
 
-function ReflectionCard({ session, onSaved }: { session: SpeechSession; onSaved: (r: Reflection) => void }) {
+export function ReflectionCard({ session, onSaved }: { session: SpeechSession; onSaved: (r: Reflection) => void }) {
   const [comfort, setComfort] = useState<Reflection["comfort"] | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);

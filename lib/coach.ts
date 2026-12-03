@@ -1,12 +1,5 @@
 import "server-only";
-import type {
-  AnalysisResult,
-  Highlight,
-  NextStep,
-  SpeakingIntent,
-  VoiceVersion,
-  YourVoice,
-} from "./types";
+import type { AnalysisResult, SpeakingIntent, VoiceVersion } from "./types";
 import { getScenario } from "./scenarios";
 import {
   COME_ACROSS_OPTIONS,
@@ -36,6 +29,7 @@ const SKIP_TOPIC_TEXT: Record<SkipTopic, string> = {
   pace: "how fast or slow they speak",
   pitchVariation: "how much their tone or pitch varies (for example, whether it sounds flat or expressive)",
   pronunciation: "pronunciation or accent",
+  speechPatterns: "stuttering, repetitions, blocks, or other speech patterns",
 };
 
 const PATTERN_TEXT: Record<SpeechPatternHelp, string> = {
@@ -63,7 +57,13 @@ export function sanitizeIntent(raw: unknown): SpeakingIntent | undefined {
 }
 
 /** Context shared by the recording coach and the draft helper. */
-function contextBlock(scenario: string, question: string | undefined, intent: SpeakingIntent | undefined, prefs: CoachPreferences) {
+function contextBlock(
+  scenario: string,
+  question: string | undefined,
+  intent: SpeakingIntent | undefined,
+  prefs: CoachPreferences,
+  mode: "goals" | "coach" = "goals"
+) {
   const profile = getScenario(scenario);
   const norms = profile
     ? `Common expectations in this setting (share these as information the speaker can choose to use, never as rules):
@@ -94,13 +94,21 @@ ${norms}
 - How they want to come across: ${comeAcross.length ? comeAcross.join(", ") : "Not given."}
 
 ### THE SPEAKER'S PREFERENCES
-- Maximum number of next steps: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
+- Maximum number of ${mode === "coach" ? "action plan items" : "next steps"}: ${prefs.feedbackAmount}${prefs.feedbackAmount === 1 ? " (they want to focus on ONE thing at a time)" : ""}
 - ${STYLE_INSTRUCTIONS[prefs.feedbackStyle]}
 - Topics they asked you NOT to comment on:${skip ? `\n${skip}` : " none."}
-- Speech patterns they asked for help with: ${
-    patterns
-      ? `${patterns}. Give brief, supportive, practical notes on these in "speechPatterns", framed as options they can try, never as something wrong with them.`
-      : `none. Do NOT comment on stuttering, repetitions, blocks, sound clarity, or speaking-speed patterns anywhere, and leave "speechPatterns" as "".`
+- ${
+    mode === "coach"
+      ? prefs.skipTopics.includes("speechPatterns")
+        ? `They asked you not to comment on stuttering or other speech patterns. Do not mention them anywhere.`
+        : `Cover clarity and articulation, including any noticeable speech patterns (stuttering or blocks, mumbling, cluttering, a lisp, dropped word endings), as supportive growth opportunities with practical techniques.${
+            patterns ? ` They specifically asked for extra exercises for: ${patterns}. If relevant, include an action plan item with a targeted, supportive technique.` : ""
+          }`
+      : `Speech patterns they asked for help with: ${
+          patterns
+            ? `${patterns}. Give brief, supportive, practical notes on these in "speechPatterns", framed as options they can try, never as something wrong with them.`
+            : `none. Do NOT comment on stuttering, repetitions, blocks, sound clarity, or speaking-speed patterns anywhere, and leave "speechPatterns" as "".`
+        }`
   }
 ${
   prefs.aboutMe
@@ -121,64 +129,6 @@ const PRINCIPLES = `
 8. Language. Never use the words "impediment", "disorder", "deficit", "abnormal", "normal speech", "correct", "wrong", or "unprofessional". Prefer "you could", "one option", "if you'd like". Speak to the person as "you".
 9. Safety. If anything suggests the speaker may be unsafe, is being hurt or threatened by someone, or is thinking about harming themselves, set "safety.concern" to true and write a short, caring "safety.message": acknowledge what they shared, put their safety first, and encourage them to reach out to someone they trust, a local crisis or support line, or emergency services if they are in immediate danger. Do not include phone numbers, text codes, or website addresses: the app shows verified support resources next to your message. In that case, do not coach them to confront or set boundaries with a person who may be unsafe. Keep every suggestion focused on their safety and support, and make any suggested wording (including "yourVoice" and "versions") something they could say to a trusted person or support service, such as "Something happened that scared me, and I need help." Otherwise set "concern" to false and "message" to "".
 `.trim();
-
-/* ------------------------------------------------------------------------------------------
- * Recording analysis
- * ---------------------------------------------------------------------------------------- */
-
-export function buildAnalysisPrompt(args: {
-  scenario: string;
-  question?: string;
-  intent?: SpeakingIntent;
-  prefs: CoachPreferences;
-}): string {
-  const { prefs } = args;
-  return `
-You are a warm, enthusiastic, and honest communication coach. You are listening to a recording of someone practicing something they want to say.
-
-Your job is to help THIS person say what THEY want to say, in a way that sounds like them and that they feel good about. You are not grading them against one "correct" way of speaking. Many people who use this tool are autistic, socially anxious, stutter, are speaking a second language, or simply communicate differently. Their way of speaking is valid.
-
-${contextBlock(args.scenario, args.question, args.intent, prefs)}
-
-${PRINCIPLES}
-
-### WHAT TO PRODUCE
-- "transcript": a verbatim transcript. Keep every word as spoken, including fillers and repetitions. Mark noticeable pauses as [pause] and long ones as [long pause].
-- "messageCheck": "summary" is what a listener would most likely take away, in 1-2 sentences. "landed" lists points that came through clearly. "unclear" lists points that were missing or hard to follow, each with a short reason. If they gave a key message, say plainly in the summary whether it came through.
-- "cameAcross": 1-3 honest sentences on how they came across, compared with how they wanted to come across if they said.
-- "highlights": 2-4 specific moments that worked. Give a short quote or moment and why it helped their goal.
-- "nextSteps": AT MOST ${prefs.feedbackAmount}, ordered by how much they would help THEIR goal. Each has a "title", a "why" tied to their goal, a concrete "tryThis", and an "example" (a line they could say, or a short drill). Never include topics they asked you to skip.
-- "yourVoice": choose 1-2 sentences from their transcript that matter most for their goal. For each, give 3 "versions". The FIRST must have the style "Closest to yours": their own sentence with only the smallest edits that help (for example, dropping a filler or tightening one phrase). If a sentence works against their goal so much that small edits can't fix it (for example, it blames the listener), label the first version "Reworded" instead, and still keep their key words. When "safety.concern" is true, rule 9 takes priority over these labels. The other two get "style" labels that fit how they want to come across (for example "Calmer", "More direct", "Warmer", "Shorter"). Every version must keep as many of their own words as possible and sound like something they would naturally say. Avoid business jargon and stock phrases such as "drives me", "passionate about", "leverage", or "excited to bring".
-- "settingNotes": a 1-2 sentence "summary" of how their delivery fits common expectations in this setting, plus 2-3 "notes" phrased as information ("In interviews, people often..."), not instructions.
-- "deliveryDetails": 1-2 sentences each on "tone", "pace", "pauses", and "fillers". Use "" for any topic they asked you to skip.
-- "speechPatterns": see their preferences above.
-- "encouragement": one sincere, specific closing sentence. Not generic.
-- "safety": see rule 9.
-- "metrics": "durationSeconds" (integer estimate of speaking time), "wpm" (integer, from transcript word count and duration), "fillerWordCount" (exact integer), "fillerWordsDetected" (distinct lowercase fillers, [] if none).
-- "scores": five categories, each 0-20: "tone", "cadence", "pauses", "clarityAndArticulation", "structureAndContent". Scores may be hidden from the speaker. Score how well they achieved THEIR goal in this setting. Never lower a score for any difference listed in rule 6. "overallScore" is the sum (0-100). "rating" is "Getting started" (0-49), "Building" (50-69), "Strong" (70-84), or "Excellent" (85-100).
-
-If the audio has no speech, still return every field: say so kindly in "messageCheck.summary", use an empty transcript, and give low scores.
-
-### OUTPUT FORMAT (STRICT)
-Return ONLY one JSON object with exactly these keys. No markdown, no commentary. Strings are never null (use ""); arrays are never null (use []).
-{
-  "transcript": "",
-  "messageCheck": { "summary": "", "landed": [""], "unclear": [""] },
-  "cameAcross": "",
-  "highlights": [{ "moment": "", "why": "" }],
-  "nextSteps": [{ "title": "", "why": "", "tryThis": "", "example": "" }],
-  "yourVoice": [{ "original": "", "versions": [{ "style": "", "text": "" }] }],
-  "settingNotes": { "summary": "", "notes": [""] },
-  "deliveryDetails": { "tone": "", "pace": "", "pauses": "", "fillers": "" },
-  "speechPatterns": "",
-  "encouragement": "",
-  "safety": { "concern": false, "message": "" },
-  "metrics": { "durationSeconds": 0, "wpm": 0, "fillerWordCount": 0, "fillerWordsDetected": [] },
-  "scores": { "tone": 0, "cadence": 0, "pauses": 0, "clarityAndArticulation": 0, "structureAndContent": 0 },
-  "overallScore": 0,
-  "rating": ""
-}`.trim();
-}
 
 /* ---------------- normalization helpers ---------------- */
 
@@ -203,96 +153,11 @@ export function ratingFor(score: number): string {
   return "Getting started";
 }
 
-const RATINGS = ["Getting started", "Building", "Strong", "Excellent"];
 
 function normalizeVersions(v: unknown): VoiceVersion[] {
   return objArray(v, 4)
     .map((x) => ({ style: str(x.style, "Another way").slice(0, 60), text: str(x.text) }))
     .filter((x) => x.text);
-}
-
-/** Coerce whatever the model returned into a complete version 2 report, so the UI never crashes. */
-export function normalizeAnalysis(rawInput: unknown, prefs: CoachPreferences): AnalysisResult {
-  const raw = obj(rawInput);
-  const scoresRaw = obj(raw.scores);
-  const scores = {
-    tone: clampInt(scoresRaw.tone, 0, 20, 0),
-    cadence: clampInt(scoresRaw.cadence, 0, 20, 0),
-    pauses: clampInt(scoresRaw.pauses, 0, 20, 0),
-    clarityAndArticulation: clampInt(scoresRaw.clarityAndArticulation, 0, 20, 0),
-    structureAndContent: clampInt(scoresRaw.structureAndContent, 0, 20, 0),
-  };
-  const summed = Object.values(scores).reduce((a, b) => a + b, 0);
-  const overallScore = clampInt(raw.overallScore, 0, 100, summed) || summed;
-  const rating = RATINGS.includes(str(raw.rating)) ? str(raw.rating) : ratingFor(overallScore);
-
-  const metricsRaw = obj(raw.metrics);
-  const fillerWordsDetected = Array.from(new Set(strArray(metricsRaw.fillerWordsDetected, 30).map((w) => w.toLowerCase())));
-
-  const mc = obj(raw.messageCheck);
-  const messageCheck = {
-    summary: str(mc.summary),
-    landed: strArray(mc.landed, 6),
-    unclear: strArray(mc.unclear, 6),
-  };
-
-  const highlights: Highlight[] = objArray(raw.highlights, 4)
-    .map((h) => ({ moment: str(h.moment), why: str(h.why) }))
-    .filter((h) => h.moment || h.why);
-
-  // Enforce the person's "one thing at a time" choice even if the model gives more.
-  const nextSteps: NextStep[] = objArray(raw.nextSteps, prefs.feedbackAmount)
-    .map((s) => ({
-      title: str(s.title, "Something to try"),
-      why: str(s.why),
-      tryThis: str(s.tryThis),
-      example: str(s.example),
-    }))
-    .filter((s) => s.tryThis || s.why);
-
-  const yourVoice: YourVoice[] = objArray(raw.yourVoice, 2)
-    .map((y) => ({ original: str(y.original), versions: normalizeVersions(y.versions) }))
-    .filter((y) => y.versions.length > 0);
-
-  const sn = obj(raw.settingNotes);
-  const dd = obj(raw.deliveryDetails);
-  const skip = new Set(prefs.skipTopics);
-  const safetyRaw = obj(raw.safety);
-  const speechPatterns = prefs.speechPatternHelp.length ? str(raw.speechPatterns) : "";
-
-  return {
-    version: 2,
-    overallScore,
-    rating,
-    transcript: str(raw.transcript),
-    scores,
-    metrics: {
-      durationSeconds: clampInt(metricsRaw.durationSeconds, 0, 60 * 60 * 3, 0),
-      wpm: clampInt(metricsRaw.wpm, 0, 400, 0),
-      fillerWordCount: clampInt(metricsRaw.fillerWordCount, 0, 10000, fillerWordsDetected.length),
-      fillerWordsDetected,
-    },
-    // Older fields, filled so dashboards and older screens keep working.
-    detailedAnalysis: {
-      tone: skip.has("pitchVariation") ? "" : str(dd.tone),
-      cadence: skip.has("pace") ? "" : str(dd.pace),
-      pauses: str(dd.pauses),
-      fillers: skip.has("fillers") ? "" : str(dd.fillers),
-      speechImpedimentsAndArticulation: speechPatterns,
-      questionAlignment: messageCheck.summary,
-    },
-    improvements: nextSteps.map((s) => ({ title: s.title, category: "Content", context: s.why, exercise: s.tryThis })),
-    strengths: highlights.map((h) => h.why || h.moment),
-    messageCheck,
-    cameAcross: str(raw.cameAcross),
-    highlights,
-    nextSteps,
-    yourVoice,
-    settingNotes: { summary: str(sn.summary), notes: strArray(sn.notes, 4) },
-    speechPatterns,
-    encouragement: str(raw.encouragement),
-    safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
-  };
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -361,5 +226,120 @@ export function normalizeDraft(rawInput: unknown, prefs: CoachPreferences): Draf
       .map((t) => ({ title: str(t.title, "Tip"), tryThis: str(t.tryThis) }))
       .filter((t) => t.tryThis),
     safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
+  };
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Positive coaching format (version 3): strengths first, growth opportunities, action plan.
+ * Used by /api/coach.
+ * ---------------------------------------------------------------------------------------- */
+
+const COACH_PRINCIPLES = `
+### HOW TO COACH
+1. Strengths first. Always open with what the speaker did well, before any critique. The "encouragingHook" and "superpowers" must be specific and true to this recording, never generic.
+2. Growth opportunities, not mistakes. Analyze tone, cadence, pauses, filler words, and clarity (including any speech patterns), but frame everything that could improve as a growth opportunity. Talk about what to do next, not what went wrong.
+3. Actionable advice. Every growth opportunity gets a specific, positive exercise, for example: "To reduce 'um's, try taking a deliberate breath at the end of each sentence."
+4. Encouraging, not falsely positive. Never invent strengths. If something didn't work, say so kindly and clearly, with a way forward.
+5. Fairness. Never penalize regional accents or non-native dialects; an accent is not something to fix. Judge clarity by whether listeners can follow the message. Never suggest the speaker should sound like someone else.
+6. Speech patterns with care. If you notice stuttering, blocks, mumbling, cluttering, or similar patterns (and the speaker hasn't asked you to skip them), mention them warmly as one area to grow, with supportive, practical techniques such as easy onset, light contact, pacing, or gentle over-articulation. Never call them defects.
+7. Language. Never use the words "impediment", "disorder", "deficit", "abnormal", "wrong", "bad", "poor", "weak", "failure", or "unprofessional". Never use stock praise like "great job" or "well done"; praise must point to something specific. Speak to the person as "you".
+8. You can only hear audio. Never comment on eye contact, facial expression, or body language as if you observed them.
+9. Safety. If anything suggests the speaker may be unsafe, is being hurt or threatened by someone, or is thinking about harming themselves, set "safety.concern" to true and write a short, caring "safety.message": acknowledge what they shared, put their safety first, and encourage them to reach out to someone they trust, a local crisis or support line, or emergency services if they are in immediate danger. Do not include phone numbers, text codes, or website addresses: the app shows verified resources. In that case, do not coach them to confront a person who may be unsafe. Otherwise set "concern" to false and "message" to "".
+`.trim();
+
+export function buildCoachPrompt(args: {
+  scenario: string;
+  question?: string;
+  intent?: SpeakingIntent;
+  prefs: CoachPreferences;
+}): string {
+  const { prefs } = args;
+  return `
+You are a world-class, encouraging public speaking coach: warm, enthusiastic, and genuinely invested in this person's growth. You are listening to a recording of them practicing. Coach them like a trusted mentor, not a grading rubric.
+
+${contextBlock(args.scenario, args.question, args.intent, prefs, "coach")}
+
+${COACH_PRINCIPLES}
+
+### WHAT TO PRODUCE
+- "encouragingHook": one or two sentences of genuine, specific praise for this attempt, written to them.
+- "confidenceScore": 0-100, how confident and effective their delivery sounded for this setting and their goal. Do not lower it for an accent, stuttering, or other speech differences; score the confidence and impact of the message and delivery.
+- "transcript": verbatim, keeping every filler word. Mark noticeable pauses as [pause].
+- "superpowers": 2-4 strengths. Each is a short title, a colon, then one specific sentence, for example "A result that sticks: 'We shipped two weeks early' was specific and memorable."
+- "coachingBreakdown": 2-3 sentences each, strengths before growth: "toneAndEnergy", "pacingAndPauses" (mention their words per minute), and "fillersAndClarity" (including any speech patterns, unless they asked you to skip them). Use "" for anything they asked you to skip.
+- "actionPlan": AT MOST ${prefs.feedbackAmount} growth opportunities, most helpful first. Each has a "focusArea" (one of "Tone", "Pacing", "Pauses", "Fillers", "Clarity", "Structure", "Content"), an "observation" of something specific in this recording, and a "coachTip" with a concrete, positive exercise for next time.
+- "metrics": "durationSeconds" (integer), "wpm" (integer), "fillerWordCount" (exact integer), "fillerWordsDetected" (distinct lowercase fillers, [] if none).
+- "safety": see rule 9.
+
+If the audio has no speech, still return every field: say so kindly in "encouragingHook", use an empty transcript, a low confidence score, and one action plan item suggesting how to try again.
+
+### OUTPUT FORMAT (STRICT)
+Return ONLY one JSON object with exactly these keys. No markdown, no commentary. Strings are never null (use ""); arrays are never null (use []).
+{
+  "encouragingHook": "",
+  "confidenceScore": 0,
+  "transcript": "",
+  "superpowers": [""],
+  "coachingBreakdown": { "toneAndEnergy": "", "pacingAndPauses": "", "fillersAndClarity": "" },
+  "actionPlan": [{ "focusArea": "", "observation": "", "coachTip": "" }],
+  "metrics": { "durationSeconds": 0, "wpm": 0, "fillerWordCount": 0, "fillerWordsDetected": [] },
+  "safety": { "concern": false, "message": "" }
+}`.trim();
+}
+
+const FOCUS_AREAS = ["Tone", "Pacing", "Pauses", "Fillers", "Clarity", "Structure", "Content"];
+
+/** Coerce the model's output into a complete version 3 report, so the UI never crashes. */
+export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): AnalysisResult {
+  const raw = obj(rawInput);
+  const confidenceScore = clampInt(raw.confidenceScore, 0, 100, 0);
+  const metricsRaw = obj(raw.metrics);
+  const fillerWordsDetected = Array.from(new Set(strArray(metricsRaw.fillerWordsDetected, 30).map((w) => w.toLowerCase())));
+  const cb = obj(raw.coachingBreakdown);
+  const skip = new Set(prefs.skipTopics);
+  const coachingBreakdown = {
+    toneAndEnergy: skip.has("pitchVariation") ? "" : str(cb.toneAndEnergy),
+    pacingAndPauses: skip.has("pace") ? "" : str(cb.pacingAndPauses),
+    fillersAndClarity: str(cb.fillersAndClarity),
+  };
+  const superpowers = strArray(raw.superpowers, 4);
+  // Enforce the person's "one thing at a time" choice even if the model gives more.
+  const actionPlan = objArray(raw.actionPlan, prefs.feedbackAmount)
+    .map((a) => {
+      const area = str(a.focusArea, "Content");
+      const match = FOCUS_AREAS.find((f) => f.toLowerCase() === area.toLowerCase());
+      return { focusArea: match ?? area.slice(0, 30), observation: str(a.observation), coachTip: str(a.coachTip) };
+    })
+    .filter((a) => a.coachTip || a.observation);
+  const safetyRaw = obj(raw.safety);
+
+  return {
+    version: 3,
+    encouragingHook: str(raw.encouragingHook),
+    confidenceScore,
+    superpowers,
+    coachingBreakdown,
+    actionPlan,
+    safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
+    transcript: str(raw.transcript),
+    metrics: {
+      durationSeconds: clampInt(metricsRaw.durationSeconds, 0, 60 * 60 * 3, 0),
+      wpm: clampInt(metricsRaw.wpm, 0, 400, 0),
+      fillerWordCount: clampInt(metricsRaw.fillerWordCount, 0, 10000, fillerWordsDetected.length),
+      fillerWordsDetected,
+    },
+    // Older fields, filled so dashboards, history, and comparisons keep working.
+    overallScore: confidenceScore,
+    rating: ratingFor(confidenceScore),
+    scores: { tone: 0, cadence: 0, pauses: 0, clarityAndArticulation: 0, structureAndContent: 0 },
+    detailedAnalysis: {
+      tone: coachingBreakdown.toneAndEnergy,
+      cadence: coachingBreakdown.pacingAndPauses,
+      pauses: "",
+      fillers: coachingBreakdown.fillersAndClarity,
+      speechImpedimentsAndArticulation: "",
+    },
+    improvements: actionPlan.map((a) => ({ title: a.focusArea, category: a.focusArea, context: a.observation, exercise: a.coachTip })),
+    strengths: superpowers,
   };
 }

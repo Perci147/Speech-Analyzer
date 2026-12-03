@@ -8,9 +8,10 @@ import { classifyGeminiError, describeWait, type GeminiFailure } from "./gemini-
 // - gemini-3.5-flash: full report in ~11-30s, reliable.
 // - gemini-3.8-flash: often hangs for minutes or returns 503, so it is not a default.
 // - gemini-2.0-flash / gemini-2.5-flash: retired or unavailable to new API keys.
+// Default: gemini-3.5-flash (per the coaching spec), falling back to gemini-3.6-flash.
 // Override with GEMINI_MODEL and GEMINI_FALLBACK_MODELS (comma-separated) in .env.local.
-const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.6-flash";
-const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODELS || "gemini-3.5-flash")
+const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODELS || "gemini-3.6-flash")
   .split(",")
   .map((m) => m.trim())
   .filter(Boolean);

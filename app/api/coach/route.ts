@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { AnalyzeRequestBody } from "@/lib/types";
-import { buildAnalysisPrompt, normalizeAnalysis, sanitizeIntent } from "@/lib/coach";
+import { buildCoachPrompt, normalizeCoaching, sanitizeIntent } from "@/lib/coach";
 import { generateJson } from "@/lib/gemini";
 import { sanitizePreferences } from "@/lib/preferences";
 import { consumeAnalysis, identifyCaller, refundAnalysis } from "@/lib/usage";
@@ -10,6 +10,10 @@ import { MAX_AUDIO_BYTES, TOO_LARGE_TIP, base64DecodedBytes, formatMegabytes } f
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
+/**
+ * Positive AI coaching: the browser sends recorded audio as Base64 inside JSON (no FormData),
+ * and gets back a strengths-first coaching report (see lib/coach.ts).
+ */
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -74,12 +78,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const prompt = buildAnalysisPrompt({ scenario: safeScenario, question: safeQuestion, intent, prefs });
+  const prompt = buildCoachPrompt({ scenario: safeScenario, question: safeQuestion, intent, prefs });
   const response = await generateJson(
     apiKey,
     [{ text: prompt }, { inlineData: { data: base64Data, mimeType: cleanMime } }],
-    (raw) => normalizeAnalysis(raw, prefs),
-    "analysis"
+    (raw) => normalizeCoaching(raw, prefs),
+    "coaching"
   );
   // Don't charge the user's daily count for analyses that failed.
   if (quota.counted && response.status !== 200) await refundAnalysis(caller);

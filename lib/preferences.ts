@@ -5,7 +5,7 @@
 
 export type FeedbackStyle = "gentle" | "balanced" | "direct";
 export type ScoreVisibility = "professional" | "always" | "never";
-export type SkipTopic = "eyeContact" | "fillers" | "pace" | "pitchVariation" | "pronunciation";
+export type SkipTopic = "eyeContact" | "fillers" | "pace" | "pitchVariation" | "pronunciation" | "speechPatterns";
 export type SpeechPatternHelp = "stuttering" | "articulation" | "fastSpeech";
 
 export interface CoachPreferences {
@@ -29,7 +29,7 @@ export interface CoachPreferences {
 export const DEFAULT_PREFERENCES: CoachPreferences = {
   feedbackAmount: 3,
   feedbackStyle: "balanced",
-  showScores: "professional",
+  showScores: "always",
   skipTopics: [],
   speechPatternHelp: [],
   aboutMe: "",
@@ -57,6 +57,7 @@ export const SKIP_TOPIC_OPTIONS: { value: SkipTopic; label: string }[] = [
   { value: "pace", label: "How fast or slow I speak" },
   { value: "pitchVariation", label: "How much my tone or pitch varies" },
   { value: "pronunciation", label: "Pronunciation and accent" },
+  { value: "speechPatterns", label: "Stuttering and other speech patterns" },
 ];
 
 export const SPEECH_PATTERN_OPTIONS: { value: SpeechPatternHelp; label: string }[] = [
@@ -66,7 +67,7 @@ export const SPEECH_PATTERN_OPTIONS: { value: SpeechPatternHelp; label: string }
 ];
 
 /** Interviews and pitches, where a score reflects a fairly shared standard. */
-export const PROFESSIONAL_SCENARIO_IDS = ["job-interview", "sales-pitch", "elevator-pitch", "investor-pitch"];
+export const PROFESSIONAL_SCENARIO_IDS = ["job-interview", "sales-pitch", "elevator-pitch", "investor-pitch", "boardroom-presentation"];
 
 export function shouldShowScore(prefs: CoachPreferences, scenarioId: string | undefined): boolean {
   if (prefs.showScores === "always") return true;

@@ -129,6 +129,41 @@ export interface AnalysisResult {
   /** One sincere, specific closing sentence. */
   encouragement?: string;
   safety?: SafetyNote;
+
+  // Version 3 fields (positive coaching format).
+  encouragingHook?: string;
+  confidenceScore?: number;
+  superpowers?: string[];
+  coachingBreakdown?: CoachingBreakdown;
+  actionPlan?: ActionPlanItem[];
+}
+
+// ---- Version 3 report: the positive coaching format (strengths first, growth opportunities) ----
+
+export interface CoachingBreakdown {
+  toneAndEnergy: string;
+  pacingAndPauses: string;
+  fillersAndClarity: string;
+}
+
+export interface ActionPlanItem {
+  /** e.g. "Pauses", "Fillers", "Tone", "Clarity", "Structure". */
+  focusArea: string;
+  /** What the coach noticed in this recording. */
+  observation: string;
+  /** A specific, positive exercise to try next time. */
+  coachTip: string;
+}
+
+export interface CoachingReport {
+  encouragingHook: string;
+  /** 0-100. */
+  confidenceScore: number;
+  transcript: string;
+  /** Each is "Short title: one-sentence detail". */
+  superpowers: string[];
+  coachingBreakdown: CoachingBreakdown;
+  actionPlan: ActionPlanItem[];
 }
 
 export interface Reflection {

@@ -22,6 +22,10 @@ export interface ScenarioDefinition {
   description: string;
   delivery: DeliveryProfile;
   questions: string[];
+  /** Three short steps the coach suggests before you start. */
+  gamePlan: string[];
+  /** Earlier names, so sessions saved under them still match. */
+  aliases?: string[];
 }
 
 export const SCENARIOS: ScenarioDefinition[] = [
@@ -29,6 +33,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "job-interview",
     name: "Job Interview",
     description: "Answer common interview questions with clear, confident, specific stories.",
+    gamePlan: ["Open with the situation in one sentence.","Spend most of your time on what you did.","Land the result, then pause."],
     delivery: {
       idealWpm: [130, 160],
       idealSeconds: [60, 120],
@@ -51,6 +56,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "sales-pitch",
     name: "Sales Pitch",
     description: "Pitch a product, handle objections, and ask for the next step.",
+    gamePlan: ["Name the customer's problem first.","Show how you solve it, with one proof point.","Close with a clear, easy next step."],
     delivery: {
       idealWpm: [140, 170],
       idealSeconds: [60, 180],
@@ -72,6 +78,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "keynote-presentation",
     name: "Keynote Presentation",
     description: "Deliver an inspiring talk to a large audience with a memorable message.",
+    gamePlan: ["Hook them in the first 30 seconds.","Tell one story that carries your big idea.","End with a call to action, then a pause."],
     delivery: {
       idealWpm: [120, 150],
       idealSeconds: [120, 300],
@@ -93,6 +100,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "elevator-pitch",
     name: "Elevator Pitch / Networking",
     description: "Introduce yourself or your idea in under a minute and leave people wanting more.",
+    gamePlan: ["Say who you are and what you do.","Add one memorable detail.","Invite them to keep talking."],
     delivery: {
       idealWpm: [140, 160],
       idealSeconds: [30, 60],
@@ -112,8 +120,10 @@ export const SCENARIOS: ScenarioDefinition[] = [
   },
   {
     id: "investor-pitch",
-    name: "Investor Pitch",
+    name: "Startup Pitch",
+    aliases: ["Investor Pitch"],
     description: "Make a credible, data-backed case for your company and your ask.",
+    gamePlan: ["Start with the problem and why now.","Prove it with traction and numbers.","Finish with a confident, specific ask."],
     delivery: {
       idealWpm: [130, 150],
       idealSeconds: [120, 300],
@@ -136,6 +146,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "team-meeting",
     name: "Team Meeting Update",
     description: "Give a clear, efficient update and make your asks obvious.",
+    gamePlan: ["Lead with the bottom line.","Share progress and blockers briefly.","Make your ask clear, then pause for questions."],
     delivery: {
       idealWpm: [140, 160],
       idealSeconds: [60, 120],
@@ -154,9 +165,32 @@ export const SCENARIOS: ScenarioDefinition[] = [
     ],
   },
   {
+    id: "boardroom-presentation",
+    name: "Boardroom Presentation",
+    description: "Present to senior leaders: bottom line first, then the story behind it.",
+    gamePlan: ["Give your recommendation in the first sentence.", "Support it with two or three key facts.", "Name the decision you need, then stop."],
+    delivery: {
+      idealWpm: [125, 150],
+      idealSeconds: [60, 180],
+      tone: "Composed, confident, and concise. Executives value clarity over polish.",
+      pacing: "Measured. Slow down for numbers and the decision you need.",
+      pauses: "Pause after your recommendation and after key numbers so they register.",
+      structure: "Recommendation first, then supporting facts, risks, and the decision you need.",
+    },
+    questions: [
+      "Present your quarterly results to the leadership team in two minutes.",
+      "Recommend a budget increase for your team and justify it.",
+      "Explain why a key project is behind schedule and what you need.",
+      "Pitch a new strategic initiative to the board.",
+      "Respond when a board member challenges your numbers.",
+      "Summarize a complex risk and your proposed mitigation.",
+    ],
+  },
+  {
     id: "academic-presentation",
     name: "Class / Academic Presentation",
     description: "Present research or coursework clearly and handle tough questions.",
+    gamePlan: ["State your thesis up front.","Walk through evidence, signposting each part.","Close with what it means."],
     delivery: {
       idealWpm: [120, 150],
       idealSeconds: [120, 300],
@@ -178,6 +212,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "toast",
     name: "Wedding / Special Occasion Toast",
     description: "Give a heartfelt, well-timed toast or tribute.",
+    gamePlan: ["Introduce yourself and your connection.","Tell one warm, specific story.","Raise a glass with a sincere wish."],
     delivery: {
       idealWpm: [120, 140],
       idealSeconds: [120, 240],
@@ -199,6 +234,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "difficult-conversation",
     name: "Difficult Conversation",
     description: "Handle feedback, disagreement, and bad news with calm and empathy.",
+    gamePlan: ["State your intent kindly.","Describe the specific situation and its impact.","Invite their view and agree on next steps."],
     delivery: {
       idealWpm: [110, 140],
       idealSeconds: [60, 180],
@@ -221,6 +257,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "general-public-speaking",
     name: "General Public Speaking",
     description: "Practice impromptu speaking on everyday topics with clear structure.",
+    gamePlan: ["Make your point.","Give a reason and an example.","Restate your point to finish."],
     delivery: {
       idealWpm: [130, 160],
       idealSeconds: [60, 120],
@@ -246,7 +283,9 @@ export const DEFAULT_SCENARIO = SCENARIOS[0];
 export function getScenario(idOrName: string | undefined | null): ScenarioDefinition | undefined {
   if (!idOrName) return undefined;
   const key = idOrName.trim().toLowerCase();
-  return SCENARIOS.find((s) => s.id === key || s.name.toLowerCase() === key);
+  return SCENARIOS.find(
+    (s) => s.id === key || s.name.toLowerCase() === key || s.aliases?.some((a) => a.toLowerCase() === key)
+  );
 }
 
 export function formatSecondsRange([min, max]: [number, number]): string {

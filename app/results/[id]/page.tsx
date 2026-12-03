@@ -29,6 +29,7 @@ import ScoreRing from "@/components/ScoreRing";
 import { deleteSession, getSession } from "@/lib/sessions";
 import { useAuth } from "@/components/AuthProvider";
 import ResultsV2 from "@/components/ResultsV2";
+import CoachingReport from "@/components/CoachingReport";
 import { usePreferences } from "@/lib/preferences-store";
 import type { SpeechSession } from "@/lib/types";
 import { formatSecondsRange, getScenario } from "@/lib/scenarios";
@@ -176,7 +177,7 @@ export default function ResultsPage() {
             Dashboard
           </Link>
           <Link
-            href="/record"
+            href="/practice"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             Practice Now
@@ -196,7 +197,7 @@ export default function ResultsPage() {
   const profile = getScenario(session.scenario);
   const scenarioDelivery = analysis.scenarioDelivery;
   const scenarioRecs = Array.isArray(scenarioDelivery?.recommendations) ? scenarioDelivery.recommendations : [];
-  const practiceAgainHref = `/record?${new URLSearchParams({
+  const practiceAgainHref = `/practice?${new URLSearchParams({
     ...(profile ? { scenario: profile.id } : {}),
     ...(session.customQuestion ? { question: session.customQuestion } : {}),
     // Bring the same goals back so a retry doesn't mean retyping them.
@@ -214,16 +215,21 @@ export default function ResultsPage() {
     }
   };
 
-  // Goal-centered reports (version 2) get the new layout; older sessions keep the original one.
-  if (analysis.version === 2) {
+  // Coaching reports (version 3) and goal-centered reports (version 2) have their own layouts;
+  // the oldest sessions keep the original one below.
+  if (analysis.version === 3 || analysis.version === 2) {
     if (!prefsLoaded) {
       return (
         <div className="flex items-center justify-center py-32 text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading results…
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your coaching…
         </div>
       );
     }
-    return <ResultsV2 session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />;
+    return analysis.version === 3 ? (
+      <CoachingReport session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />
+    ) : (
+      <ResultsV2 session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />
+    );
   }
 
   return (

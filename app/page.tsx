@@ -1,346 +1,315 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  CloudUpload,
-  Heart,
-  Mic,
-  Sparkles,
-  Trash2,
-  Trophy,
-} from "lucide-react";
-import { clearSessions, deleteSession, deviceSessionCount, importDeviceSessions, listSessions } from "@/lib/sessions";
-import { devicePhraseCount, importDevicePhrases, listPhrases } from "@/lib/phrasebook";
+import { ArrowRight, ChevronRight, Lightbulb, Mic, Play, Sparkles, Sunrise, TrendingUp } from "lucide-react";
+import WarmUp from "@/components/WarmUp";
 import { useAuth } from "@/components/AuthProvider";
+import { scenarioVisual } from "@/components/scenarioVisuals";
+import { SCENARIOS, formatSecondsRange, getScenario } from "@/lib/scenarios";
+import { tipForDay, warmUpForDay } from "@/lib/coaching-content";
+import { listSessions } from "@/lib/sessions";
 import { usePreferences } from "@/lib/preferences-store";
 import { shouldShowScore } from "@/lib/preferences";
-import { getScenario } from "@/lib/scenarios";
-import type { Reflection, SpeechSession } from "@/lib/types";
-import { cn, formatDate, formatTime, scoreBg } from "@/lib/utils";
+import type { SpeechSession } from "@/lib/types";
+import { cn, formatDate } from "@/lib/utils";
 
-const COMFORT_LABELS: Record<Reflection["comfort"], string> = { 1: "Really hard", 2: "Hard", 3: "Okay", 4: "Good", 5: "Great" };
+const DAY = 86_400_000;
 
-function average(nums: number[]): number | null {
-  if (nums.length === 0) return null;
-  return nums.reduce((a, b) => a + b, 0) / nums.length;
+function greeting(now: Date): string {
+  const h = now.getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-function comfortWord(avg: number): string {
-  return COMFORT_LABELS[Math.min(5, Math.max(1, Math.round(avg))) as Reflection["comfort"]];
+/** "carson.white151@gmail.com" -> "Carson". Returns "" when there's no clear first name. */
+function firstName(email: string | undefined): string {
+  const match = email?.match(/^[a-zA-Z]+/);
+  if (!match || match[0].length < 2) return "";
+  return match[0].charAt(0).toUpperCase() + match[0].slice(1).toLowerCase();
 }
 
-export default function DashboardPage() {
-  const { configured, user, loading: authLoading } = useAuth();
+/** The title part of "Title: detail", or the whole string. */
+function titleOf(text: string): string {
+  const i = text.indexOf(":");
+  return i > 0 && i < 60 ? text.slice(0, i) : text;
+}
+
+function superpowerOf(s: SpeechSession): string | undefined {
+  const a = s.analysis;
+  const first = a.superpowers?.[0] ?? a.highlights?.[0]?.why ?? a.strengths?.[0];
+  return first ? titleOf(first) : undefined;
+}
+
+function nextFocusOf(s: SpeechSession): { label: string; tip: string } | undefined {
+  const a = s.analysis;
+  if (a.actionPlan?.[0]) return { label: a.actionPlan[0].observation || a.actionPlan[0].focusArea, tip: a.actionPlan[0].coachTip };
+  if (a.nextSteps?.[0]) return { label: a.nextSteps[0].why || a.nextSteps[0].title, tip: a.nextSteps[0].tryThis };
+  if (a.improvements?.[0]) return { label: a.improvements[0].context || a.improvements[0].title, tip: a.improvements[0].exercise };
+  return undefined;
+}
+
+export default function CoachDashboard() {
+  const { user, loading: authLoading, configured } = useAuth();
   const { prefs } = usePreferences();
   const [sessions, setSessions] = useState<SpeechSession[] | null>(null);
-  const [phraseCount, setPhraseCount] = useState<number | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [device, setDevice] = useState({ sessions: 0, phrases: 0 });
-  const [importing, setImporting] = useState(false);
-  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [showWarmUp, setShowWarmUp] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
 
-  const reload = useCallback(async () => {
-    setLoadError(null);
-    try {
-      setSessions(await listSessions());
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Could not load your sessions.");
-      setSessions([]);
-    }
-    listPhrases()
-      .then((p) => setPhraseCount(p.length))
-      .catch(() => setPhraseCount(null));
-    setDevice({ sessions: deviceSessionCount(), phrases: devicePhraseCount() });
-  }, []);
+  // Dates come from the visitor's clock, so set them after the page loads.
+  useEffect(() => setNow(new Date()), []);
 
-  // Reload whenever the user signs in or out: the list comes from the account or from this device.
   useEffect(() => {
     if (authLoading) return;
-    setSessions(null);
-    reload();
-  }, [authLoading, user?.id, reload]);
+    listSessions()
+      .then(setSessions)
+      .catch(() => setSessions([]));
+  }, [authLoading, user?.id]);
 
-  const handleImport = async () => {
-    setImporting(true);
-    setImportMessage(null);
-    try {
-      const s = await importDeviceSessions();
-      const p = await importDevicePhrases();
-      const parts = [s && `${s} session${s === 1 ? "" : "s"}`, p && `${p} phrase${p === 1 ? "" : "s"}`].filter(Boolean);
-      setImportMessage(`Saved ${parts.join(" and ")} to your account.`);
-      await reload();
-    } catch (err) {
-      setImportMessage(err instanceof Error ? err.message : "Could not save to your account.");
-    } finally {
-      setImporting(false);
-    }
-  };
+  const tip = tipForDay(now ?? new Date(0));
+  const warmUp = warmUpForDay(now ?? new Date(0));
+  const name = firstName(user?.email);
 
-  const stats = useMemo(() => {
-    if (!sessions || sessions.length === 0) return null;
-    const reflections = sessions.filter((s) => s.reflection).map((s) => s.reflection!.comfort);
-    const recentComfort = average(reflections.slice(0, 5));
-    const earlierComfort = average(reflections.slice(5, 10));
+  const progress = useMemo(() => {
+    if (!sessions || !now) return null;
+    const t = now.getTime();
+    const thisWeek = sessions.filter((s) => t - Date.parse(s.createdAt) < 7 * DAY);
+    const lastWeek = sessions.filter((s) => {
+      const age = t - Date.parse(s.createdAt);
+      return age >= 7 * DAY && age < 14 * DAY;
+    });
+    const minutes = Math.round(sessions.reduce((sum, s) => sum + (s.analysis.metrics?.durationSeconds ?? 0), 0) / 60);
     const scored = sessions.filter((s) => shouldShowScore(prefs, getScenario(s.scenario)?.id));
+    const recent = scored.slice(0, 3).map((s) => s.analysis.overallScore ?? 0);
+    const firstScores = scored.slice(-3).map((s) => s.analysis.overallScore ?? 0);
+    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+    const confidence = avg(recent);
+    const start = avg(firstScores);
     return {
-      count: sessions.length,
-      totalPracticeSeconds: sessions.reduce((a, s) => a + (s.analysis.metrics?.durationSeconds ?? 0), 0),
-      recentComfort,
-      comfortTrend: recentComfort !== null && earlierComfort !== null ? recentComfort - earlierComfort : null,
-      reflectionCount: reflections.length,
-      avgScore: scored.length ? Math.round(average(scored.map((s) => s.analysis.overallScore ?? 0))!) : null,
-      scoredCount: scored.length,
+      thisWeek: thisWeek.length,
+      weekDelta: thisWeek.length - lastWeek.length,
+      minutes,
+      confidence,
+      confidenceGain: confidence !== null && start !== null && scored.length > 3 ? confidence - start : null,
+      superpower: sessions.map(superpowerOf).find(Boolean),
     };
-  }, [sessions, prefs]);
+  }, [sessions, now, prefs]);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Delete this session?")) return;
-    try {
-      await deleteSession(id);
-      await reload();
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not delete this session.");
-    }
-  };
-
-  const handleClearAll = async () => {
-    const where = user ? "from your account" : "from this device";
-    if (!window.confirm(`Delete all practice sessions ${where}? This cannot be undone.`)) return;
-    try {
-      await clearSessions();
-      await reload();
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not clear your sessions.");
-    }
-  };
-
-  const deviceTotal = device.sessions + device.phrases;
+  const latest = sessions?.[0];
+  const focus = latest ? nextFocusOf(latest) : undefined;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
+      {showWarmUp && <WarmUp exercise={warmUp} onClose={() => setShowWarmUp(false)} />}
+
+      {/* Greeting */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">Your practice, your goals, your progress.</p>
+          <p className="text-sm font-medium text-blue-600" suppressHydrationWarning>
+            {now ? now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : " "}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900" suppressHydrationWarning>
+            {now ? greeting(now) : "Welcome"}
+            {name ? `, ${name}` : ""}.
+          </h1>
+          <p className="mt-1 text-slate-500">
+            {sessions && sessions.length > 0 ? "Every rep counts. Ready for today's practice?" : "Your personal public speaking coach is ready when you are."}
+          </p>
         </div>
         <Link
-          href="/record"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          href="/practice"
+          className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-700"
         >
-          <Mic className="h-4 w-4" /> Practice Now
+          <Mic className="h-4 w-4" /> Start practicing
         </Link>
       </header>
 
-      {user && deviceTotal > 0 && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center">
-          <CloudUpload className="h-6 w-6 shrink-0 text-blue-600" />
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-slate-900">
-              {[
-                device.sessions && `${device.sessions} practice session${device.sessions === 1 ? "" : "s"}`,
-                device.phrases && `${device.phrases} saved phrase${device.phrases === 1 ? "" : "s"}`,
-              ]
-                .filter(Boolean)
-                .join(" and ")}{" "}
-              {deviceTotal === 1 ? "is" : "are"} only on this device
-            </p>
-            <p className="text-sm text-slate-600">Save them to your account to keep them on every device.</p>
-          </div>
+      {/* Warm-up + tip of the day */}
+      <section className="grid gap-5 lg:grid-cols-5">
+        <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 lg:col-span-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-blue-100">
+            <Sunrise className="h-4 w-4" /> Today&apos;s warm-up · {warmUp.seconds} seconds
+          </p>
+          <h2 className="mt-3 text-2xl font-semibold">{warmUp.title}</h2>
+          <p className="mt-2 max-w-md text-blue-100">{warmUp.summary}</p>
           <button
             type="button"
-            onClick={handleImport}
-            disabled={importing}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+            onClick={() => setShowWarmUp(true)}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
           >
-            {importing ? "Saving…" : "Save to my account"}
+            <Play className="h-4 w-4" /> Start warm-up
           </button>
-        </section>
-      )}
-
-      {importMessage && <p className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">{importMessage}</p>}
-      {loadError && <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{loadError}</p>}
-
-      {configured && !authLoading && !user && sessions !== null && sessions.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-slate-900">Your history is only saved in this browser</p>
-            <p className="text-sm text-slate-600">Create a free account to keep your sessions and phrases safe on any device.</p>
+        </div>
+        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-2">
+          <p className="flex items-center gap-2 text-sm font-medium text-amber-600">
+            <Lightbulb className="h-4 w-4" /> Coach&apos;s tip of the day
+          </p>
+          <h2 className="mt-3 text-xl font-semibold text-slate-900">{tip.title}</h2>
+          <p className="mt-2 text-slate-600">{tip.body}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {tip.tags.map((t) => (
+              <span key={t} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                {t}
+              </span>
+            ))}
           </div>
-          <Link
-            href="/signup"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-          >
-            Create free account
-          </Link>
-        </section>
-      )}
+        </div>
+      </section>
 
+      {/* Progress */}
       {sessions === null ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-200/60" />
           ))}
         </div>
-      ) : sessions.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
-            <Sparkles className="h-6 w-6" />
-          </div>
-          <h2 className="mt-5 text-lg font-semibold text-slate-900">Ready when you are</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-            Pick something you want to say, tell the coach what you want to get across, and practice saying it your way.
-            There&apos;s no single right way to speak.
-          </p>
-          <Link
-            href="/record"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-          >
-            Start your first practice <ArrowRight className="h-4 w-4" />
-          </Link>
+      ) : progress && sessions.length > 0 ? (
+        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <Tile
+            label="This week"
+            value={`${progress.thisWeek} session${progress.thisWeek === 1 ? "" : "s"}`}
+            sub={progress.weekDelta > 0 ? `+${progress.weekDelta} vs. last week` : "Keep the streak going"}
+            good={progress.weekDelta > 0}
+          />
+          <Tile label="Practice time" value={`${progress.minutes} min`} sub="Speaking out loud" />
+          {progress.confidence !== null ? (
+            <Tile
+              label="Confidence"
+              value={String(progress.confidence)}
+              sub={
+                progress.confidenceGain !== null && progress.confidenceGain > 0
+                  ? `Up ${progress.confidenceGain} since you started`
+                  : "Average of your latest sessions"
+              }
+              good={progress.confidenceGain !== null && progress.confidenceGain > 0}
+            />
+          ) : (
+            <Tile label="Sessions" value={String(sessions.length)} sub="All time" />
+          )}
+          <Tile label="Superpower" value={progress.superpower ?? "Keep practicing"} sub="From your coaching" small />
         </section>
       ) : (
-        <>
-          {stats && (
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard
-                icon={Mic}
-                label="Practice sessions"
-                value={String(stats.count)}
-                sub={`${formatTime(stats.totalPracticeSeconds)} of speaking`}
-              />
-              <StatCard
-                icon={Heart}
-                label="How practice feels"
-                value={stats.recentComfort !== null ? comfortWord(stats.recentComfort) : "Not recorded yet"}
-                sub={
-                  stats.comfortTrend !== null
-                    ? stats.comfortTrend > 0.25
-                      ? "Feeling easier than before"
-                      : stats.comfortTrend < -0.25
-                        ? "A bit harder lately, and that's okay"
-                        : "About the same as before"
-                    : stats.reflectionCount
-                      ? `From ${stats.reflectionCount} check-in${stats.reflectionCount === 1 ? "" : "s"}`
-                      : "Answer “How did that feel?” after practicing"
-                }
-              />
-              <StatCard
-                icon={BookOpen}
-                label="Phrases saved"
-                value={phraseCount === null ? "—" : String(phraseCount)}
-                sub="Your phrasebook"
-                href="/phrasebook"
-              />
-              {stats.avgScore !== null ? (
-                <StatCard
-                  icon={Trophy}
-                  label="Average score"
-                  value={String(stats.avgScore)}
-                  sub={prefs.showScores === "always" ? `Across ${stats.scoredCount} sessions` : "Interviews and pitches"}
-                />
-              ) : (
-                <StatCard icon={Clock} label="Last practice" value={formatDate(sessions[0].createdAt).split(",")[0]} sub={sessions[0].scenario} />
-              )}
-            </section>
+        <section className="flex flex-col gap-4 rounded-3xl border border-dashed border-blue-200 bg-blue-50/50 p-6 sm:flex-row sm:items-center">
+          <Sparkles className="h-8 w-8 shrink-0 text-blue-600" />
+          <div className="flex-1">
+            <p className="font-semibold text-slate-900">Your first practice is the hardest one. Let&apos;s make it easy.</p>
+            <p className="mt-1 text-sm text-slate-600">
+              Pick a scenario below, speak for a minute, and your coach will start with what you did well.
+            </p>
+          </div>
+          {configured && !user && (
+            <Link href="/signup" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+              Create a free account to save progress
+            </Link>
           )}
+        </section>
+      )}
 
-          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-semibold text-slate-900">Session history</h2>
-              <button type="button" onClick={handleClearAll} className="text-xs font-medium text-slate-500 hover:text-rose-600">
-                Clear all
-              </button>
+      {/* Scenario library */}
+      <section>
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">Scenario library</h2>
+          <p className="text-sm text-slate-500">Pick a moment you want to feel ready for.</p>
+        </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {SCENARIOS.map((s) => {
+            const { icon: Icon, tile } = scenarioVisual(s.id);
+            return (
+              <Link
+                key={s.id}
+                href={`/practice?scenario=${s.id}`}
+                className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
+              >
+                <div className={cn("flex h-12 w-12 items-center justify-center rounded-2xl", tile)}>
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-semibold text-slate-900">{s.name}</h3>
+                <p className="mt-1 flex-1 text-sm text-slate-500">{s.description}</p>
+                <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                  <span>
+                    {s.questions.length} prompts · {formatSecondsRange(s.delivery.idealSeconds)}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Recent practice + next focus */}
+      {sessions && sessions.length > 0 && (
+        <section className="grid gap-5 lg:grid-cols-3">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-slate-900">Recent practice</h2>
+              <Link href="/history" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                See all
+              </Link>
             </div>
-            <ul className="divide-y divide-slate-200">
-              {sessions.map((s) => {
-                const score = s.analysis.overallScore ?? 0;
+            <ul className="mt-4 divide-y divide-slate-100">
+              {sessions.slice(0, 3).map((s) => {
                 const showScore = shouldShowScore(prefs, getScenario(s.scenario)?.id);
-                const landed = s.analysis.messageCheck?.landed.length;
+                const power = superpowerOf(s);
+                const { icon: Icon, tile } = scenarioVisual(getScenario(s.scenario)?.id);
                 return (
-                  <li key={s.id} className="group flex items-center gap-4 px-6 py-4 transition hover:bg-slate-50">
-                    {showScore ? (
-                      <div
-                        className={cn(
-                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-semibold text-white",
-                          scoreBg(score)
-                        )}
-                        aria-label={`Score ${score}`}
-                      >
-                        {score}
+                  <li key={s.id}>
+                    <Link href={`/results/${s.id}`} className="group flex items-center gap-4 py-3">
+                      {showScore ? (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-sm font-semibold text-blue-700">
+                          {s.analysis.overallScore ?? 0}
+                        </div>
+                      ) : (
+                        <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", tile)}>
+                          <Icon className="h-5 w-5" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-slate-900">
+                          {s.scenario}
+                          {s.customQuestion ? ` · “${s.customQuestion}”` : ""}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {formatDate(s.createdAt)}
+                          {power ? ` · Superpower: ${power}` : ""}
+                        </p>
                       </div>
-                    ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600" aria-hidden>
-                        <Mic className="h-5 w-5" />
-                      </div>
-                    )}
-                    <Link href={`/results/${s.id}`} className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900">{s.scenario}</p>
-                      <p className="truncate text-xs text-slate-500">
-                        {formatDate(s.createdAt)}
-                        {s.customQuestion ? ` · “${s.customQuestion}”` : ""}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-                        {typeof landed === "number" && (
-                          <span className="inline-flex items-center gap-1 text-emerald-700">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> {landed} point{landed === 1 ? "" : "s"} came through
-                          </span>
-                        )}
-                        {s.reflection && <span>Felt: {COMFORT_LABELS[s.reflection.comfort]}</span>}
-                        <span>{formatTime(s.analysis.metrics?.durationSeconds ?? 0)}</span>
-                      </div>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(s.id)}
-                      className="rounded-lg p-2 text-slate-400 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 group-hover:opacity-100"
-                      aria-label="Delete session"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                    <Link href={`/results/${s.id}`} aria-label="View results" className="text-slate-300 group-hover:text-blue-600">
-                      <ChevronRight className="h-5 w-5" />
+                      <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-blue-600" />
                     </Link>
                   </li>
                 );
               })}
             </ul>
-          </section>
-        </>
+          </div>
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+              <TrendingUp className="h-4 w-4 text-emerald-600" /> Your next focus
+            </h2>
+            {focus ? (
+              <>
+                <p className="mt-2 text-sm text-slate-600">{focus.label}</p>
+                {focus.tip && (
+                  <p className="mt-4 rounded-2xl bg-blue-50 p-4 text-sm text-slate-700">
+                    <span className="font-semibold text-blue-700">Try this: </span>
+                    {focus.tip}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-slate-600">Practice once more and your coach will suggest what to work on next.</p>
+            )}
+          </div>
+        </section>
       )}
     </div>
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  href,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-  sub?: string;
-  href?: string;
-}) {
-  const body = (
-    <div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-        <Icon className="h-5 w-5" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="truncate text-xl font-semibold text-slate-900">{value}</p>
-        {sub && <p className="truncate text-xs text-slate-400">{sub}</p>}
-      </div>
+function Tile({ label, value, sub, good, small }: { label: string; value: string; sub?: string; good?: boolean; small?: boolean }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+      <p className={cn("mt-1 font-semibold text-slate-900", small ? "text-lg leading-snug" : "text-2xl")}>{value}</p>
+      {sub && <p className={cn("text-xs", good ? "text-emerald-600" : "text-slate-400")}>{sub}</p>}
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
 }

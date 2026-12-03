@@ -1,18 +1,19 @@
-# Speech Analyzer & Public Speaking Coach
+# Speech Analyzer: Your Public Speaking Coach
 
-A communication practice tool that helps people say what they mean, in a way that sounds like them. Record or write what you want to say, tell the coach what you want the listener to understand and how you want to come across, and get warm, honest feedback centered on your goals rather than a single "correct" way of speaking. Built with people who are autistic, socially anxious, stutter, or communicate differently in mind.
+A growth-oriented public speaking coach. Warm up, pick a scenario, practice out loud, and get encouraging, actionable coaching that starts with what you did well and turns everything else into growth opportunities.
+
+Design mockups for the dashboard, Practice Studio, and coaching report are in `docs/mockups/`.
 
 ## Coaching approach
 
-The coach's instructions live in `lib/coach.ts` and follow these principles:
+The coach's instructions live in `lib/coach.ts` (`buildCoachPrompt`) and follow these principles:
 
-- **Your goals first.** Every report starts with what a listener would take away, compared with what you wanted them to understand.
-- **Your voice.** Suggested phrasings keep your words. The first is always "Closest to yours", and anything you like can be saved to your phrasebook.
-- **Honest, not falsely positive.** Praise points to real moments. Anything that didn't land is named kindly, with a concrete suggestion.
-- **Differences aren't defects.** Flat tone, limited eye contact, accents, stuttering, pauses to think, and similar traits are never treated as problems. Feedback on speech patterns is opt-in.
-- **Norms as information.** Common expectations (for example, in interviews) are described as options, never rules.
-- **Your preferences.** One suggestion or several, gentle or direct, topics to skip, and whether to show scores (`lib/preferences.ts`, page `/settings`).
-- **Safety first.** If someone describes being unsafe, the coach puts their safety first and the app shows verified support resources.
+- **Strengths first.** Every report opens with a specific, encouraging hook and the speaker's "superpowers" before any critique.
+- **Growth opportunities, not mistakes.** Tone, cadence, pauses, filler words, and clarity (including speech patterns such as stuttering) are framed as areas to grow, never as defects.
+- **Actionable advice.** Each growth opportunity pairs what the coach noticed with a specific, positive exercise.
+- **Fair and kind.** Accents and dialects are never penalized, and stigmatizing words and stock praise are banned.
+- **Your preferences.** How much feedback, gentle or direct style, topics to skip (including speech patterns), whether to show scores, and extra exercises (`lib/preferences.ts`, page `/settings`).
+- **Safety first.** If someone describes being unsafe, the coach puts their safety first and the app shows verified support resources instead of a score.
 
 Changes to the coach should be checked with the test library in `eval/` (see `eval/README.md`).
 
@@ -57,21 +58,21 @@ Without Supabase keys the app runs guest-only: anyone can practice, and sessions
 4. Open **Authentication -> URL Configuration**. Set **Site URL** to `http://localhost:3000` (your real domain once deployed) and add `http://localhost:3000/**` under **Redirect URLs**.
 5. Restart `npm run dev`.
 
-Daily limits default to 3 analyses per guest (per IP address, stored hashed) and 20 per signed-in user, per UTC day. Change them with `DAILY_LIMIT_GUEST` and `DAILY_LIMIT_USER`. Failed analyses are not counted.
+Daily limits default to 3 coaching sessions per guest (per IP address, stored hashed) and 20 per signed-in user, per UTC day. Change them with `DAILY_LIMIT_GUEST` and `DAILY_LIMIT_USER`. Failed coaching requests are not counted.
 
 Supabase's built-in email sender is meant for testing: it sends only a few emails per hour and only to members of your Supabase team, so test sign-up with your own email. Before launching to the public, add your own SMTP provider under **Authentication -> Emails -> SMTP Settings**.
 
 ## How it works
 
-- **`/record`** picks one of 10 scenarios defined in `lib/scenarios.ts` (each with delivery benchmarks and 6–7 preloaded questions) plus an optional preloaded or custom question, records with `MediaRecorder` while a Web Audio `AnalyserNode` drives a live canvas visualizer, or accepts an uploaded audio file.
-- The audio Blob is converted to Base64 with `FileReader.readAsDataURL()` and posted as JSON to **`/api/analyze`** (no `FormData`). Audio is capped at 3 MB (`lib/audio-limits.ts`) so requests stay under Vercel's 4.5 MB body limit; recordings use 32 kbps Opus, which fits the 10-minute maximum.
-- The API route sends the audio as `inlineData` to `gemini-3.6-flash`, falling back to `gemini-3.5-flash` (override with `GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`) with `responseMimeType: "application/json"`, then normalizes the response to a fixed schema so the UI never crashes on missing fields.
-- The analysis includes scenario-specific delivery recommendations, and the results page compares pace and length against the scenario's targets.
-- Results are saved with a `uuidv4()` id and ISO timestamp, to the signed-in user's account (Supabase, protected by Row Level Security) or to `localStorage` for guests, and the user is redirected to **`/results/[id]`**.
-- **`/`** (Dashboard) shows aggregate stats and session history. Signed-in users can move sessions saved on the device into their account.
-- **`/signup`**, **`/login`**, **`/forgot-password`**, and **`/reset-password`** handle accounts. Email links land on **`/auth/confirm`**.
-- Before recording, people can set goals (what they want understood, how they want to come across), take an optional breathing warm-up, and use **Write it first** (`/api/draft`) to shape a written draft.
+- **`/`** (Coach) is the dashboard: a daily warm-up and tip of the day (`lib/coaching-content.ts`), progress tiles, the scenario library, recent practice, and your next focus.
+- **`/practice`** (Practice Studio) picks one of 11 scenarios in `lib/scenarios.ts` (each with a coach's game plan, common delivery expectations, and preloaded prompts) and a target prompt. It captures audio with `MediaRecorder` while a Web Audio `AnalyserNode` drives a live canvas waveform, or accepts an uploaded file. `/record` redirects here.
+- The audio Blob is converted to Base64 with `FileReader.readAsDataURL()` and posted as JSON to **`/api/coach`** (no `FormData`). Audio is capped at 3 MB (`lib/audio-limits.ts`) so requests stay under Vercel's 4.5 MB body limit; recordings use 32 kbps Opus, which fits the 10-minute maximum.
+- The coach route sends the audio as `inlineData` to `gemini-3.5-flash`, falling back to `gemini-3.6-flash` (override with `GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`), with `responseMimeType: "application/json"`. The response is normalized to a fixed schema: `encouragingHook`, `confidenceScore`, `transcript`, `superpowers`, `coachingBreakdown`, and `actionPlan`, plus `metrics` and `safety`.
+- Sessions are saved with a `uuidv4()` id and ISO timestamp, to the signed-in user's account (Supabase, protected by Row Level Security) or to `localStorage` for guests, and the user lands on the coaching report at **`/results/[id]`**. Sessions saved in earlier formats keep their original layouts.
+- **`/history`** lists every session with progress stats. Signed-in users can move sessions saved on the device into their account.
+- Optional extras in the Practice Studio: set an intention (the message to land and how to come across), **Write it first** (`/api/draft`) to shape a draft, and a calm-minute breathing warm-up.
 - **`/settings`** stores coaching preferences, **`/phrasebook`** stores saved phrasings, and each session can record "how did that feel?" for progress over time.
+- **`/signup`**, **`/login`**, **`/forgot-password`**, and **`/reset-password`** handle accounts. Email links land on **`/auth/confirm`**.
 
 ## Safe development workflow
 

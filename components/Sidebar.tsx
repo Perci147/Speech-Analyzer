@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, LayoutDashboard, LogIn, LogOut, Mic, SlidersHorizontal, Sparkles, UserPlus } from "lucide-react";
+import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, SlidersHorizontal, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/record", label: "Practice Now", short: "Practice", icon: Sparkles },
+  { href: "/", label: "Coach", icon: LayoutDashboard },
+  { href: "/practice", label: "Practice Studio", short: "Practice", icon: Mic },
+  { href: "/history", label: "History", icon: History },
   { href: "/phrasebook", label: "Phrasebook", short: "Phrases", icon: BookOpen },
-  { href: "/settings", label: "My Preferences", short: "Settings", icon: SlidersHorizontal },
+  { href: "/settings", label: "Preferences", short: "Settings", icon: SlidersHorizontal },
 ];
 
 function useSignOut() {
@@ -111,19 +112,20 @@ export default function Sidebar() {
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
       <div className="flex items-center gap-3 px-5 py-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30">
           <Mic className="h-5 w-5" />
         </div>
         <div>
           <p className="text-base font-semibold leading-tight text-slate-900">Speech Analyzer</p>
-          <p className="text-xs text-slate-500">Public Speaking Coach</p>
+          <p className="text-xs text-slate-500">Your public speaking coach</p>
         </div>
         <MobileAccount />
       </div>
 
       <nav className="flex gap-1 px-3 pb-3 md:flex-col md:pb-0">
         {links.map(({ href, label, short, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const active =
+            href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/practice" && pathname.startsWith("/record"));
           return (
             <Link
               key={href}
@@ -133,7 +135,7 @@ export default function Sidebar() {
                 // Phones: four equal icon-over-label tabs. Desktop: a vertical list.
                 "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm",
                 active
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-sm shadow-blue-600/30"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
@@ -150,7 +152,7 @@ export default function Sidebar() {
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
           <p className="font-medium text-slate-700">Tip</p>
           <p className="mt-1">
-            There is no single right way to speak. Practice saying what you mean, in a way that feels like you.
+            Small, regular practice beats one big rehearsal. Even one minute out loud today counts.
           </p>
         </div>
       </div>

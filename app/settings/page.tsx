@@ -194,8 +194,8 @@ export default function SettingsPage() {
       </Section>
 
       <Section
-        title="Speech patterns I'd like help with"
-        hint="Off unless you choose. If nothing is checked, the coach won't mention these at all."
+        title="Extra exercises I'd like"
+        hint="Your coach supports clarity and speech patterns as growth opportunities. Check any you'd like extra, targeted exercises for. To have them left out entirely, choose “Stuttering and other speech patterns” under Topics to skip."
       >
         <div className="grid gap-1 sm:grid-cols-2">
           {SPEECH_PATTERN_OPTIONS.map((o) => (

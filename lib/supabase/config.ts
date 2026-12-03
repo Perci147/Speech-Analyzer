@@ -20,7 +20,7 @@ function positiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
 }
 
-/** Only allow same-site relative redirects like "/record", never "//evil.com". */
+/** Only allow same-site relative redirects like "/practice", never "//evil.com". */
 export function safeNextPath(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
   return next;

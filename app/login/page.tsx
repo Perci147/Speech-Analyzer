@@ -82,7 +82,7 @@ export default function LoginPage() {
             Create a free account
           </Link>
           <span className="mx-2 text-slate-300">·</span>
-          <Link href="/record" className="font-medium text-slate-600 hover:text-slate-900">
+          <Link href="/practice" className="font-medium text-slate-600 hover:text-slate-900">
             Practice as a guest
           </Link>
         </>

@@ -1,7 +1,7 @@
 /**
  * Audio size limits.
  *
- * Audio is sent to /api/analyze as base64 inside JSON, which is ~4/3 the raw size.
+ * Audio is sent to /api/coach as base64 inside JSON, which is ~4/3 the raw size.
  * Vercel rejects function request bodies over 4.5 MB, so raw audio must stay under
  * ~3.3 MB. 3 MB leaves room for the JSON wrapper.
  */

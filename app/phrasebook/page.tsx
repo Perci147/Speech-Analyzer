@@ -62,7 +62,7 @@ export default function PhrasebookPage() {
       ...(scenario ? { scenario: scenario.id } : {}),
       question: `Practice saying: "${p.text}"`,
     });
-    return `/record?${params.toString()}`;
+    return `/practice?${params.toString()}`;
   };
 
   return (
@@ -90,7 +90,7 @@ export default function PhrasebookPage() {
             feels like you.
           </p>
           <Link
-            href="/record"
+            href="/practice"
             className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
           >
             <Mic className="h-4 w-4" /> Start practicing
