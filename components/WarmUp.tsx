@@ -62,7 +62,7 @@ function BreathingWarmUp({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-3 top-3 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           aria-label="Close the warm-up"
         >
           <X className="h-5 w-5" />
@@ -108,7 +108,7 @@ function BreathingWarmUp({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** A warm-up with written steps and a gentle countdown (lip trills, tongue twisters, and so on). */
+/** A warm-up with written steps and a gentle countdown (lip buzzes, tongue twisters, and so on). */
 function formatTime(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -137,7 +137,7 @@ function StepsWarmUp({ exercise, onClose, drill }: { exercise: WarmUpExercise; o
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-3 top-3 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           aria-label={drill ? "Close the drill" : "Close the warm-up"}
         >
           <X className="h-5 w-5" />

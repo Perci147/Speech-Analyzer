@@ -26,7 +26,7 @@ export default function IntentFields({
     <div className="space-y-5">
       <div className="space-y-2">
         <label htmlFor="keyMessage" className="block text-sm font-medium text-slate-700">
-          What do you want them to understand? <span className="font-normal text-slate-400">(Optional)</span>
+          What do you want them to understand? <span className="font-normal text-slate-500">(Optional)</span>
         </label>
         <textarea
           id="keyMessage"
@@ -35,14 +35,14 @@ export default function IntentFields({
           disabled={disabled}
           rows={2}
           placeholder='In your own words. For example: "I need quiet time after work, and it is not about you."'
-          className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
+          className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
         />
         <p className="text-xs text-slate-500">The coach checks whether this came through, before anything else.</p>
       </div>
 
       <fieldset className="space-y-2" disabled={disabled}>
         <legend className="text-sm font-medium text-slate-700">
-          How do you want to come across? <span className="font-normal text-slate-400">(Pick up to 4)</span>
+          How do you want to come across? <span className="font-normal text-slate-500">(Pick up to 4)</span>
         </legend>
         <div className="flex flex-wrap gap-2">
           {COME_ACROSS_OPTIONS.map((option) => {

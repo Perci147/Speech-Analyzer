@@ -26,42 +26,42 @@ export const SPEAKING_TIPS: SpeakingTip[] = [
   {
     title: "Pause for emphasis",
     body: "Right before your most important point, stop for one full second. Silence tells the room \"this matters\" better than any word can.",
-    tags: ["Pauses", "Presence"],
+    tags: ["Pauses", "Confidence"],
   },
   {
-    title: "Breathe from the diaphragm",
-    body: "Put a hand on your stomach and breathe so your hand moves, not your shoulders. Deep breaths give your voice support and steady your nerves.",
+    title: "Breathe from your belly",
+    body: "Put a hand on your stomach and breathe so your hand moves, not your shoulders. Deep breaths make your voice stronger and calm your nerves.",
     tags: ["Breath", "Voice"],
   },
   {
     title: "Swap fillers for a breath",
     body: "When you feel an \"um\" coming, close your mouth and take a quick breath instead. To listeners, the silence sounds thoughtful, not unsure.",
-    tags: ["Fillers"],
+    tags: ["Filler words"],
   },
   {
     title: "Lead with your point",
     body: "Say your main idea in the first sentence, then explain. People remember what they hear first and last.",
-    tags: ["Structure"],
+    tags: ["Organizing"],
   },
   {
     title: "Make numbers land",
     body: "Slow down slightly before a key number and pause after it. \"Retention went up... twelve percent\" sticks far better than a rushed figure.",
-    tags: ["Pacing", "Impact"],
+    tags: ["Speed", "Impact"],
   },
   {
     title: "Tell one specific story",
     body: "A single concrete example beats three general claims. Name the place, the moment, and what changed.",
-    tags: ["Storytelling"],
+    tags: ["Stories"],
   },
   {
     title: "End on purpose",
     body: "Plan your last sentence word for word, say it clearly, then stop. A strong finish is more memorable than a long one.",
-    tags: ["Structure", "Presence"],
+    tags: ["Organizing", "Confidence"],
   },
   {
-    title: "Vary your pace",
+    title: "Change your speed",
     body: "Speed up a little for background details and slow down for what matters most. Changes in pace keep attention without any extra effort.",
-    tags: ["Pacing"],
+    tags: ["Speed"],
   },
   {
     title: "Practice out loud, not in your head",
@@ -74,9 +74,9 @@ export const SPEAKING_TIPS: SpeakingTip[] = [
     tags: ["Confidence"],
   },
   {
-    title: "Signpost your structure",
-    body: "Phrases like \"there are two reasons\" or \"here's the result\" help listeners follow along and make you sound organized.",
-    tags: ["Structure", "Clarity"],
+    title: "Tell people where you're going",
+    body: "Say things like \"I have two reasons\" or \"here's what happened\" so listeners can follow along. It also makes you sound organized.",
+    tags: ["Organizing", "Clarity"],
   },
   {
     title: "Finish your sentences",
@@ -86,7 +86,7 @@ export const SPEAKING_TIPS: SpeakingTip[] = [
   {
     title: "Speak to one person",
     body: "In a group, deliver each thought to one person, then move to the next. It feels more natural and keeps your delivery personal.",
-    tags: ["Presence"],
+    tags: ["Confidence"],
   },
   {
     title: "Shorter sentences, clearer ideas",
@@ -99,14 +99,14 @@ export const WARM_UPS: WarmUpExercise[] = [
   {
     id: "box-breathing",
     title: "Box breathing for a steady voice",
-    summary: "Breathe in for 4, hold for 4, out for 4, hold for 4. Three rounds settles your nerves and gives your voice support.",
+    summary: "Breathe in for 4, hold for 4, out for 4, hold for 4. Three rounds calm your nerves and steady your voice.",
     seconds: 48,
     kind: "breathing",
   },
   {
     id: "lip-trills",
-    title: "Lip trills to loosen up",
-    summary: "Gentle lip buzzes relax your face and warm up your voice without straining it.",
+    title: "Lip buzzes to loosen up",
+    summary: "Blow air through relaxed lips so they buzz, like a motorboat. It relaxes your face and warms up your voice.",
     seconds: 60,
     kind: "steps",
     steps: [
@@ -117,8 +117,8 @@ export const WARM_UPS: WarmUpExercise[] = [
   },
   {
     id: "tongue-twisters",
-    title: "Tongue twisters for crisp words",
-    summary: "Three quick tongue twisters wake up your articulation before you speak.",
+    title: "Tongue twisters for clear words",
+    summary: "Three quick tongue twisters warm up your mouth so your words come out clearly.",
     seconds: 60,
     kind: "steps",
     steps: [
@@ -129,8 +129,8 @@ export const WARM_UPS: WarmUpExercise[] = [
   },
   {
     id: "power-pose",
-    title: "Grounding posture",
-    summary: "One minute of steady posture and slow breathing helps you feel settled and present.",
+    title: "Stand tall and settle in",
+    summary: "One minute of standing tall and breathing slowly helps you feel calm and ready.",
     seconds: 60,
     kind: "steps",
     steps: [
@@ -142,7 +142,7 @@ export const WARM_UPS: WarmUpExercise[] = [
   {
     id: "humming",
     title: "Humming warm-up",
-    summary: "Gentle humming warms your voice and helps you find a comfortable, resonant tone.",
+    summary: "Gentle humming warms up your voice and helps you find a full, comfortable sound.",
     seconds: 45,
     kind: "steps",
     steps: [

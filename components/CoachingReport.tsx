@@ -54,7 +54,7 @@ const EXERCISE_LABELS: Record<CoachingExercise["kind"], string> = {
   breathing: "Breathing",
   "tension-release": "Tension release",
   phrasing: "Phrasing",
-  vocal: "Vocal",
+  vocal: "Voice",
   structure: "Structure",
 };
 
@@ -296,7 +296,7 @@ export default function CoachingReport({
                     const { title, detail } = splitTitle(s);
                     return (
                       <li key={i} className="flex gap-2 text-sm text-slate-700">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                         <span>
                           {detail ? (
                             <>
@@ -315,7 +315,7 @@ export default function CoachingReport({
 
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
-                  <Mic2 className="h-4 w-4 text-blue-600" /> Vocal &amp; pace
+                  <Mic2 className="h-4 w-4 text-blue-600" /> Voice &amp; pace
                 </p>
                 {(a.expertBreakdown?.vocalAndPace.length ?? 0) > 0 ? (
                   <ul className="mt-4 space-y-3">
@@ -401,7 +401,7 @@ export default function CoachingReport({
       <details className="group rounded-3xl border border-slate-200 bg-white shadow-sm">
         <summary className="flex cursor-pointer list-none items-center gap-2 p-6 text-base font-semibold text-slate-900">
           <FileText className="h-4 w-4 text-blue-600" /> Transcript and numbers
-          <ChevronDown className="ml-auto h-5 w-5 text-slate-400 transition group-open:rotate-180" />
+          <ChevronDown className="ml-auto h-5 w-5 text-slate-500 transition group-open:rotate-180" />
         </summary>
         <div className="space-y-4 border-t border-slate-100 p-6">
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
@@ -461,7 +461,7 @@ function LegacyCoachingSections({ session }: { session: SpeechSession }) {
               const Icon = SUPERPOWER_ICONS[i % SUPERPOWER_ICONS.length];
               return (
                 <div key={i} className="rounded-3xl border border-amber-200 bg-amber-50/60 p-5">
-                  <Icon className="h-5 w-5 text-amber-600" />
+                  <Icon className="h-5 w-5 text-amber-700" />
                   <p className="mt-3 font-semibold text-slate-900">{title}</p>
                   {detail && <p className="mt-1 text-sm text-slate-600">{detail}</p>}
                 </div>
@@ -490,7 +490,7 @@ function LegacyCoachingSections({ session }: { session: SpeechSession }) {
       {plan.length > 0 && (
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <TrendingUp className="h-5 w-5 text-emerald-600" />
+            <TrendingUp className="h-5 w-5 text-emerald-700" />
             {plan.length === 1 ? "Your growth opportunity" : "Growth opportunities"}
           </h2>
           <ol className="mt-5 space-y-4">

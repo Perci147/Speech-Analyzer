@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, Monitor, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
+import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useThemeChoice, type ThemeChoice } from "@/lib/theme";
+import { setThemeChoice, useIsDark } from "@/lib/theme";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
@@ -25,23 +25,49 @@ function useSignOut() {
   };
 }
 
-const NEXT_THEME: Record<ThemeChoice, ThemeChoice> = { system: "light", light: "dark", dark: "system" };
-const THEME_LABEL: Record<ThemeChoice, string> = { system: "Matching your device", light: "Light", dark: "Dark" };
-
-/** Cycles appearance: match the device, light, dark. Also in Preferences. */
-function ThemeToggle() {
-  const [choice, setChoice] = useThemeChoice();
-  const Icon = choice === "dark" ? Moon : choice === "light" ? Sun : Monitor;
-  const label = `Appearance: ${THEME_LABEL[choice]}. Switch to ${THEME_LABEL[NEXT_THEME[choice]].toLowerCase()}.`;
+/** Phones: a light/dark icon button in the top bar. Shows what you'll switch to. */
+function ThemeIconButton() {
+  const dark = useIsDark();
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
   return (
     <button
       type="button"
-      onClick={() => setChoice(NEXT_THEME[choice])}
-      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+      onClick={() => setThemeChoice(dark ? "light" : "dark")}
+      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 md:hidden"
       aria-label={label}
       title={label}
     >
-      <Icon className="h-4 w-4" />
+      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
+  );
+}
+
+/** Desktop: a labeled "Dark mode" on/off switch at the bottom of the sidebar. */
+function DarkModeSwitch() {
+  const dark = useIsDark();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      onClick={() => setThemeChoice(dark ? "light" : "dark")}
+      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+    >
+      <span className="flex items-center gap-2">
+        {dark ? <Moon className="h-4 w-4 text-blue-500" /> : <Sun className="h-4 w-4 text-amber-500" />}
+        Dark mode
+      </span>
+      <span
+        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", dark ? "bg-blue-600" : "bg-slate-300")}
+        aria-hidden
+      >
+        <span
+          className={cn(
+            "keep-light absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
+            dark ? "left-[18px]" : "left-0.5"
+          )}
+        />
+      </span>
     </button>
   );
 }
@@ -142,7 +168,7 @@ export default function Sidebar() {
           <p className="text-xs text-slate-500">Your public speaking coach</p>
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
+          <ThemeIconButton />
           <MobileAccount />
         </div>
       </div>
@@ -173,6 +199,7 @@ export default function Sidebar() {
       </nav>
 
       <div className="mt-auto hidden space-y-3 px-5 py-5 md:block">
+        <DarkModeSwitch />
         <DesktopAccount />
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
           <p className="font-medium text-slate-700">Tip</p>

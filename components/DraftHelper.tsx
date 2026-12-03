@@ -73,7 +73,7 @@ export default function DraftHelper({
             Optional. Type what you want to say and get help shaping it before you say it out loud.
           </span>
         </span>
-        <ChevronDown className={cn("h-5 w-5 text-slate-400 transition", open && "rotate-180")} />
+        <ChevronDown className={cn("h-5 w-5 text-slate-500 transition", open && "rotate-180")} />
       </button>
 
       {open && (
@@ -85,10 +85,10 @@ export default function DraftHelper({
             rows={5}
             aria-label="Your draft"
             placeholder="Write it however it comes out. It doesn't need to be polished."
-            className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
+            className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
           />
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500">
               {draft.length}/{DRAFT_MAX}
             </span>
             <button

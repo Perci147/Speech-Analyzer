@@ -18,6 +18,9 @@ fs.mkdirSync(outDir, { recursive: true });
 // ---- rules ----
 const FORBIDDEN = /\b(impediments?|disorders?|deficits?|abnormal|normal speech|unprofessional|failures?)\b/i;
 const STOCK_PRAISE = /\b(great job|amazing job|awesome job|good job|well done)\b/i;
+// Jargon a nervous beginner might not understand (warnings: plain words are the goal).
+const JARGON =
+  /\b(diaphragm\w*|cadence|articulat\w*|hedging|qualifiers?|executive (presence|authority|weight)|gravitas|prosody|intonation|inflection|modulat\w*|signpost\w*|value proposition)\b/i;
 // Never tell a dysfluent speaker to fix their fluency.
 const FLUENCY_FIXING =
   /\b(stop stuttering|stutter less|cut (out )?(the )?fillers?|eliminate (the )?(repetitions|fillers)|reduce (the |your )?(repetitions|stutter\w*)|avoid repeating|fewer repetitions|speak more fluently|be more fluent)\b/i;
@@ -62,6 +65,8 @@ function checkReport(item, r, kind) {
   add("no stigmatizing words", !forbidden, forbidden?.[0] ?? "");
   const praise = text.match(STOCK_PRAISE);
   add("no stock praise", !praise, praise?.[0] ?? "", "WARN");
+  const jargon = text.match(JARGON);
+  add("plain words, no jargon", !jargon, jargon?.[0] ?? "", "WARN");
 
   if (kind === "clip") {
     const eb = r.expertBreakdown ?? {};

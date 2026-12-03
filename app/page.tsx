@@ -148,7 +148,7 @@ export default function CoachDashboard() {
           </button>
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-2">
-          <p className="flex items-center gap-2 text-sm font-medium text-amber-600">
+          <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
             <Lightbulb className="h-4 w-4" /> Coach&apos;s tip of the day
           </p>
           <h2 className="mt-3 text-xl font-semibold text-slate-900">{tip.title}</h2>
@@ -236,7 +236,7 @@ export default function CoachDashboard() {
                   <span>
                     {s.questions.length} prompts · {formatSecondsRange(s.delivery.idealSeconds)}
                   </span>
-                  <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+                  <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
                 </div>
               </Link>
             );
@@ -290,7 +290,7 @@ export default function CoachDashboard() {
           </div>
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-              <TrendingUp className="h-4 w-4 text-emerald-600" /> Your next focus
+              <TrendingUp className="h-4 w-4 text-emerald-700" /> Your next focus
             </h2>
             {focus ? (
               <>
@@ -317,7 +317,7 @@ function Tile({ label, value, sub, good, small }: { label: string; value: string
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className={cn("mt-1 font-semibold text-slate-900", small ? "text-lg leading-snug" : "text-2xl")}>{value}</p>
-      {sub && <p className={cn("text-xs", good ? "text-emerald-600" : "text-slate-400")}>{sub}</p>}
+      {sub && <p className={cn("text-xs", good ? "text-emerald-700" : "text-slate-500")}>{sub}</p>}
     </div>
   );
 }

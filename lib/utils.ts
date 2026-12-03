@@ -18,17 +18,17 @@ export function formatDate(iso: string): string {
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 85) return "text-emerald-600";
+  if (score >= 85) return "text-emerald-700";
   if (score >= 70) return "text-blue-600";
-  if (score >= 50) return "text-amber-600";
+  if (score >= 50) return "text-amber-700";
   return "text-rose-600";
 }
 
 export function scoreBg(score: number): string {
-  if (score >= 85) return "bg-emerald-500";
+  if (score >= 85) return "bg-emerald-700";
   if (score >= 70) return "bg-blue-600";
-  if (score >= 50) return "bg-amber-500";
-  return "bg-rose-500";
+  if (score >= 50) return "bg-amber-700";
+  return "bg-rose-600";
 }
 
 export function scoreStroke(score: number): string {

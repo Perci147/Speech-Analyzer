@@ -44,6 +44,19 @@ export function isDarkNow(): boolean {
   return typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 }
 
+/** Whether the page is dark right now, whatever the reason (a saved choice or the device). */
+export function useIsDark(): boolean {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const update = () => setDark(isDarkNow());
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+  return dark;
+}
+
 /** The saved choice, kept in sync across components and with the device setting. */
 export function useThemeChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {
   const [choice, setChoice] = useState<ThemeChoice>("system");

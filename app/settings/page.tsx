@@ -57,7 +57,7 @@ function RadioCard({
       </span>
       <span>
         <span className="block text-sm font-medium text-slate-900">{label}</span>
-        {description && <span className="mt-0.5 block text-sm text-slate-500">{description}</span>}
+        {description && <span className="mt-0.5 block text-sm text-slate-600">{description}</span>}
       </span>
     </label>
   );
@@ -217,9 +217,9 @@ export default function SettingsPage() {
           onChange={(e) => update("aboutMe", e.target.value.slice(0, ABOUT_ME_MAX))}
           rows={4}
           placeholder={`For example: "I'm autistic and prefer literal, specific feedback." or "English is my second language." or "I get nervous and talk fast when I care about something."`}
-          className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          className="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
         />
-        <p className="mt-1 text-right text-xs text-slate-400">
+        <p className="mt-1 text-right text-xs text-slate-500">
           {prefs.aboutMe.length}/{ABOUT_ME_MAX}
         </p>
       </Section>
@@ -239,7 +239,7 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      <Section title="Appearance" hint="Changes right away on this device. You can also switch it from the button at the top of the menu.">
+      <Section title="Appearance" hint="Changes right away on this device. You can also flip the Dark mode switch in the menu.">
         <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Appearance">
           {THEME_OPTIONS.map((o) => (
             <RadioCard key={o.value} name="theme" label={o.label} selected={theme === o.value} onSelect={() => setTheme(o.value)} />

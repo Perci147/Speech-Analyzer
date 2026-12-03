@@ -107,7 +107,7 @@ export function ReflectionCard({ session, onSaved }: { session: SpeechSession; o
         rows={2}
         placeholder="Anything you noticed? (Optional)"
         aria-label="Anything you noticed"
-        className="mt-3 block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+        className="mt-3 block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
       />
       {error && <p className="mt-2 text-sm text-rose-700">{error}</p>}
       <button
@@ -281,7 +281,7 @@ export default function ResultsV2({
               <li key={i} className="rounded-xl bg-emerald-50/60 p-4">
                 {h.moment && (
                   <p className="flex items-start gap-2 text-sm italic text-slate-800">
-                    <Quote className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {h.moment}
+                    <Quote className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> {h.moment}
                   </p>
                 )}
                 {h.why && <p className="mt-1.5 text-sm text-slate-700">{h.why}</p>}
@@ -378,7 +378,7 @@ export default function ResultsV2({
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {!skip.has("pace") && (
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm">
-                  <Gauge className="h-4 w-4 text-slate-400" />
+                  <Gauge className="h-4 w-4 text-slate-500" />
                   <span className="text-slate-700">
                     Your pace: <strong>{a.metrics?.wpm ? `${a.metrics.wpm} wpm` : "not measured"}</strong>
                     <span className="block text-xs text-slate-500">
@@ -388,7 +388,7 @@ export default function ResultsV2({
                 </div>
               )}
               <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm">
-                <Clock className="h-4 w-4 text-slate-400" />
+                <Clock className="h-4 w-4 text-slate-500" />
                 <span className="text-slate-700">
                   Your length: <strong>{a.metrics?.durationSeconds ? formatTime(a.metrics.durationSeconds) : "not measured"}</strong>
                   <span className="block text-xs text-slate-500">Typical here: {formatSecondsRange(profile.delivery.idealSeconds)}</span>
@@ -403,7 +403,7 @@ export default function ResultsV2({
       <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
         <summary className="flex cursor-pointer list-none items-center gap-2 p-6 text-base font-semibold text-slate-900">
           <FileText className="h-4 w-4 text-blue-600" /> More detail: delivery notes and transcript
-          <ChevronDown className="ml-auto h-5 w-5 text-slate-400 transition group-open:rotate-180" />
+          <ChevronDown className="ml-auto h-5 w-5 text-slate-500 transition group-open:rotate-180" />
         </summary>
         <div className="space-y-5 border-t border-slate-100 p-6">
           {[

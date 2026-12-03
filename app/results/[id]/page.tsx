@@ -37,9 +37,9 @@ import { cn, formatDate, formatTime, scoreBg, scoreColor } from "@/lib/utils";
 
 const SCORE_LABELS: Array<{ key: keyof SpeechSession["analysis"]["scores"]; label: string; icon: LucideIcon }> = [
   { key: "tone", label: "Tone", icon: Music2 },
-  { key: "cadence", label: "Cadence", icon: Activity },
+  { key: "cadence", label: "Pace & rhythm", icon: Activity },
   { key: "pauses", label: "Pauses", icon: PauseCircle },
-  { key: "clarityAndArticulation", label: "Clarity & Articulation", icon: Ear },
+  { key: "clarityAndArticulation", label: "Speaking clearly", icon: Ear },
   { key: "structureAndContent", label: "Structure & Content", icon: FileText },
 ];
 
@@ -112,7 +112,7 @@ function Benchmark({
     <div className="rounded-xl border border-slate-200 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-          <Icon className="h-4 w-4 text-slate-400" />
+          <Icon className="h-4 w-4 text-slate-500" />
           {label}
         </span>
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", status.tone)}>{status.label}</span>
@@ -301,7 +301,7 @@ export default function ResultsPage() {
               <li key={key} className="rounded-xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                    <Icon className="h-4 w-4 text-slate-400" />
+                    <Icon className="h-4 w-4 text-slate-500" />
                     {label}
                   </span>
                   <span className={cn("text-sm font-semibold", scoreColor(pct))}>{value}/20</span>
@@ -461,13 +461,13 @@ export default function ResultsPage() {
         <Card title="Tone" icon={Music2}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.tone || "—"}</p>
         </Card>
-        <Card title="Cadence & rhythm" icon={Activity}>
+        <Card title="Pace & rhythm" icon={Activity}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.cadence || "—"}</p>
         </Card>
         <Card title="Pauses & breath control" icon={PauseCircle}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.pauses || "—"}</p>
         </Card>
-        <Card title="Articulation & fluency" icon={HeartHandshake}>
+        <Card title="Speaking clearly" icon={HeartHandshake}>
           <p className="text-sm leading-relaxed text-slate-700">
             {detailed.speechImpedimentsAndArticulation || "No significant impediments detected."}
           </p>

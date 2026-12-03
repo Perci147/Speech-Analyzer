@@ -412,7 +412,7 @@ export default function PracticeStudioPage() {
               disabled={setupLocked}
               rows={2}
               placeholder="Type the question you're answering, or pick one below."
-              className="mt-2 block w-full resize-y rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none disabled:bg-slate-50"
+              className="mt-2 block w-full resize-y rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none disabled:bg-slate-50"
             />
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-slate-500">Need ideas?</span>
@@ -596,7 +596,7 @@ export default function PracticeStudioPage() {
                   Optional. Tell your coach the message you want to land and how you want to come across.
                 </span>
               </span>
-              <ChevronDown className={cn("h-5 w-5 text-slate-400 transition", showIntent && "rotate-180")} />
+              <ChevronDown className={cn("h-5 w-5 text-slate-500 transition", showIntent && "rotate-180")} />
             </button>
             {showIntent && (
               <div className="border-t border-slate-200 p-6">

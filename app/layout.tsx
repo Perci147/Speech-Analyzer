@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   title: "Speech Analyzer | Public Speaking Coach",
   description:
-    "Record a practice speech and get AI-powered coaching on tone, cadence, pauses, filler words, and articulation.",
+    "Record a practice speech and get AI-powered coaching on your message, voice, pace, and confidence.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
