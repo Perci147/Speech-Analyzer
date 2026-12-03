@@ -610,8 +610,8 @@ export default function PracticeStudioPage() {
 
         {/* Coach sidebar */}
         <aside className="space-y-6">
-          <section className="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 p-6 text-white shadow-xl shadow-blue-600/20">
-            <p className="flex items-center gap-2 text-sm font-medium text-blue-100">
+          <section className="keep-light rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 p-6 text-white shadow-xl shadow-blue-600/20">
+            <p className="flex items-center gap-2 text-sm font-medium text-blue-50">
               <Sparkles className="h-4 w-4" /> Coach&apos;s game plan
             </p>
             <ul className="mt-4 space-y-3 text-sm">

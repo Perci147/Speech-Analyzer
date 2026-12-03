@@ -17,6 +17,10 @@ The coach's instructions live in `lib/coach.ts` (`buildCoachPrompt`) and follow 
 - **Your preferences.** How much feedback, gentle or direct style, topics to skip (including speech patterns), whether to show scores, and extra exercises (`lib/preferences.ts`, page `/settings`).
 - **Safety first.** If someone describes being unsafe, the coach puts their safety first and the app shows verified support resources instead of a score.
 
+## Light and dark mode
+
+The app follows the device's light or dark setting by default. People can pick Light, Dark, or "Match my device" in Preferences or with the button next to the app name; the choice is saved on that device. Dark mode is handled centrally in `tailwind.config.ts`: each color palette is a CSS variable that switches to its dark counterpart, so components need no `dark:` classes. Add `keep-light` to a colored card (such as a blue gradient) to keep its contents in the light palette.
+
 Changes to the coach should be checked with the test library in `eval/` (see `eval/README.md`).
 
 Built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide icons, and `@google/generative-ai`.

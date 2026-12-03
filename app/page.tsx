@@ -133,12 +133,12 @@ export default function CoachDashboard() {
 
       {/* Warm-up + tip of the day */}
       <section className="grid gap-5 lg:grid-cols-5">
-        <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 lg:col-span-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-blue-100">
+        <div className="keep-light rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 lg:col-span-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-blue-50">
             <Sunrise className="h-4 w-4" /> Today&apos;s warm-up · {warmUp.seconds} seconds
           </p>
           <h2 className="mt-3 text-2xl font-semibold">{warmUp.title}</h2>
-          <p className="mt-2 max-w-md text-blue-100">{warmUp.summary}</p>
+          <p className="mt-2 max-w-md text-blue-50">{warmUp.summary}</p>
           <button
             type="button"
             onClick={() => setShowWarmUp(true)}

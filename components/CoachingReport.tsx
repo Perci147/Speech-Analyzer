@@ -88,7 +88,7 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
       </svg>
       <div className="text-center">
         <p className="text-4xl font-semibold">{clamped}</p>
-        <p className="text-xs font-medium uppercase tracking-wide text-blue-100">{label}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-blue-50">{label}</p>
       </div>
     </div>
   );
@@ -227,9 +227,9 @@ export default function CoachingReport({
       </div>
 
       {/* Hero: the bottom line and the score */}
-      <section className="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 sm:flex-row sm:items-center sm:p-8">
+      <section className="keep-light flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 sm:flex-row sm:items-center sm:p-8">
         <div className="min-w-0 flex-1">
-          <p className="flex items-start gap-2 text-sm font-medium text-blue-100">
+          <p className="flex items-start gap-2 text-sm font-medium text-blue-50">
             <ScenarioIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {session.scenario}
@@ -237,7 +237,7 @@ export default function CoachingReport({
             </span>
           </p>
           {isV4 && a.bottomLine && (
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-blue-100">The bottom line: what they&apos;ll remember</p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-blue-50">The bottom line: what they&apos;ll remember</p>
           )}
           <h1
             className={cn(
@@ -248,9 +248,9 @@ export default function CoachingReport({
           >
             {headline || "Thanks for practicing. Every run makes the next one easier."}
           </h1>
-          {isV4 && a.bottomLine && a.encouragingHook && <p className="mt-3 text-blue-100">{a.encouragingHook}</p>}
+          {isV4 && a.bottomLine && a.encouragingHook && <p className="mt-3 text-blue-50">{a.encouragingHook}</p>}
           {delta !== null && (
-            <p className="mt-3 text-sm text-blue-100">
+            <p className="mt-3 text-sm text-blue-50">
               {delta > 0
                 ? `Up ${delta} points since your last try at this. Your practice is paying off.`
                 : delta === 0

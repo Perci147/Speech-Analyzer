@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isDarkNow } from "@/lib/theme";
 
 interface WaveformProps {
   /** The live microphone stream. Pass null when not recording. */
@@ -33,7 +34,7 @@ export default function Waveform({ stream, active, className }: WaveformProps) {
     canvas.height = Math.floor(height * dpr);
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = "#cbd5e1"; // slate-300
+    ctx.strokeStyle = isDarkNow() ? "#334155" : "#cbd5e1"; // slate-700 / slate-300
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, height / 2);
@@ -92,6 +93,7 @@ export default function Waveform({ stream, active, className }: WaveformProps) {
       const barWidth = (width - gap * (barCount - 1)) / barCount;
       const binsPerBar = Math.max(1, Math.floor(usableBins / barCount));
 
+      const dark = isDarkNow();
       for (let i = 0; i < barCount; i++) {
         let sum = 0;
         for (let j = 0; j < binsPerBar; j++) sum += freqData[i * binsPerBar + j] ?? 0;
@@ -101,8 +103,8 @@ export default function Waveform({ stream, active, className }: WaveformProps) {
         const y = (height - barHeight) / 2;
 
         const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
-        gradient.addColorStop(0, "#3b82f6"); // blue-500
-        gradient.addColorStop(1, "#2563eb"); // blue-600
+        gradient.addColorStop(0, dark ? "#60a5fa" : "#3b82f6"); // blue-400 / blue-500
+        gradient.addColorStop(1, dark ? "#3b82f6" : "#2563eb"); // blue-500 / blue-600
         ctx.fillStyle = gradient;
         ctx.globalAlpha = 0.35 + v * 0.65;
 
@@ -124,7 +126,7 @@ export default function Waveform({ stream, active, className }: WaveformProps) {
 
       // --- Soft waveform overlay ---
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)"; // slate-900 @ 35%
+      ctx.strokeStyle = dark ? "rgba(241, 245, 249, 0.35)" : "rgba(15, 23, 42, 0.35)"; // slate-100 / slate-900 @ 35%
       ctx.beginPath();
       const slice = width / timeData.length;
       for (let i = 0; i < timeData.length; i++) {

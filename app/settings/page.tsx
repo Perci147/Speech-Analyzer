@@ -12,6 +12,7 @@ import {
   SPEECH_PATTERN_OPTIONS,
   type CoachPreferences,
 } from "@/lib/preferences";
+import { THEME_OPTIONS, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -85,6 +86,7 @@ function toggleIn<T>(list: T[], value: T, on: boolean): T[] {
 }
 
 export default function SettingsPage() {
+  const [theme, setTheme] = useThemeChoice();
   const { user, configured } = useAuth();
   const { prefs: loadedPrefs, loaded } = usePreferences();
   const [prefs, setPrefs] = useState<CoachPreferences>(loadedPrefs);
@@ -234,6 +236,14 @@ export default function SettingsPage() {
             checked={prefs.askReflection}
             onChange={(on) => update("askReflection", on)}
           />
+        </div>
+      </Section>
+
+      <Section title="Appearance" hint="Changes right away on this device. You can also switch it from the button at the top of the menu.">
+        <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Appearance">
+          {THEME_OPTIONS.map((o) => (
+            <RadioCard key={o.value} name="theme" label={o.label} selected={theme === o.value} onSelect={() => setTheme(o.value)} />
+          ))}
         </div>
       </Section>
 

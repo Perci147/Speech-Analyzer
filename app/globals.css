@@ -6,6 +6,11 @@
   color-scheme: light;
 }
 
+/* Dark scrollbars, form controls, and date pickers. Colors come from tailwind.config.ts. */
+.dark {
+  color-scheme: dark;
+}
+
 html,
 body {
   height: 100%;

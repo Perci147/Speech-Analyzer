@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, SlidersHorizontal, UserPlus } from "lucide-react";
+import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, Monitor, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useThemeChoice, type ThemeChoice } from "@/lib/theme";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
@@ -24,6 +25,27 @@ function useSignOut() {
   };
 }
 
+const NEXT_THEME: Record<ThemeChoice, ThemeChoice> = { system: "light", light: "dark", dark: "system" };
+const THEME_LABEL: Record<ThemeChoice, string> = { system: "Matching your device", light: "Light", dark: "Dark" };
+
+/** Cycles appearance: match the device, light, dark. Also in Preferences. */
+function ThemeToggle() {
+  const [choice, setChoice] = useThemeChoice();
+  const Icon = choice === "dark" ? Moon : choice === "light" ? Sun : Monitor;
+  const label = `Appearance: ${THEME_LABEL[choice]}. Switch to ${THEME_LABEL[NEXT_THEME[choice]].toLowerCase()}.`;
+  return (
+    <button
+      type="button"
+      onClick={() => setChoice(NEXT_THEME[choice])}
+      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+      aria-label={label}
+      title={label}
+    >
+      <Icon className="h-4 w-4" />
+    </button>
+  );
+}
+
 /** Compact account control for the mobile top bar. */
 function MobileAccount() {
   const { configured, user, loading } = useAuth();
@@ -34,7 +56,7 @@ function MobileAccount() {
       <button
         type="button"
         onClick={handleSignOut}
-        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 md:hidden"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 md:hidden"
       >
         <LogOut className="h-3.5 w-3.5" /> Sign out
       </button>
@@ -43,7 +65,7 @@ function MobileAccount() {
   return (
     <Link
       href="/login"
-      className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:hidden"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:hidden"
     >
       <LogIn className="h-3.5 w-3.5" /> Sign in
     </Link>
@@ -119,7 +141,10 @@ export default function Sidebar() {
           <p className="text-base font-semibold leading-tight text-slate-900">Speech Analyzer</p>
           <p className="text-xs text-slate-500">Your public speaking coach</p>
         </div>
-        <MobileAccount />
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+          <MobileAccount />
+        </div>
       </div>
 
       <nav className="flex gap-1 px-3 pb-3 md:flex-col md:pb-0">
