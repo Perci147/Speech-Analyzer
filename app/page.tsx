@@ -12,9 +12,8 @@ import { listSessions } from "@/lib/sessions";
 import { usePreferences } from "@/lib/preferences-store";
 import { shouldShowScore } from "@/lib/preferences";
 import type { SpeechSession } from "@/lib/types";
+import { groupByDay, scoreChange, scoreSeries, sessionsInWeek, startOfWeek, weekStreak } from "@/lib/progress";
 import { cn, formatDate } from "@/lib/utils";
-
-const DAY = 86_400_000;
 
 function greeting(now: Date): string {
   const h = now.getHours();
@@ -79,25 +78,17 @@ export default function CoachDashboard() {
 
   const progress = useMemo(() => {
     if (!sessions || !now) return null;
-    const t = now.getTime();
-    const thisWeek = sessions.filter((s) => t - Date.parse(s.createdAt) < 7 * DAY);
-    const lastWeek = sessions.filter((s) => {
-      const age = t - Date.parse(s.createdAt);
-      return age >= 7 * DAY && age < 14 * DAY;
-    });
+    // Same math as the Progress page, so both pages always agree.
+    const byDay = groupByDay(sessions);
     const minutes = Math.round(sessions.reduce((sum, s) => sum + (s.analysis.metrics?.durationSeconds ?? 0), 0) / 60);
-    const scored = sessions.filter((s) => shouldShowScore(prefs, getScenario(s.scenario)?.id));
-    const recent = scored.slice(0, 3).map((s) => s.analysis.overallScore ?? 0);
-    const firstScores = scored.slice(-3).map((s) => s.analysis.overallScore ?? 0);
-    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
-    const confidence = avg(recent);
-    const start = avg(firstScores);
+    const points = scoreSeries(sessions, (s) => shouldShowScore(prefs, getScenario(s.scenario)?.id), Infinity);
+    const recent = points.slice(-3);
     return {
-      thisWeek: thisWeek.length,
-      weekDelta: thisWeek.length - lastWeek.length,
+      thisWeek: sessionsInWeek(byDay, startOfWeek(now)),
+      streak: weekStreak(byDay, now),
       minutes,
-      confidence,
-      confidenceGain: confidence !== null && start !== null && scored.length > 3 ? confidence - start : null,
+      recentScore: recent.length ? Math.round(recent.reduce((a, p) => a + p.score, 0) / recent.length) : null,
+      scoreGain: scoreChange(points),
       superpower: sessions.map(superpowerOf).find(Boolean),
     };
   }, [sessions, now, prefs]);
@@ -174,21 +165,29 @@ export default function CoachDashboard() {
         <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <Tile
             label="This week"
-            value={`${progress.thisWeek} session${progress.thisWeek === 1 ? "" : "s"}`}
-            sub={progress.weekDelta > 0 ? `+${progress.weekDelta} vs. last week` : "Keep the streak going"}
-            good={progress.weekDelta > 0}
+            value={`${progress.thisWeek} of ${prefs.weeklyGoal}`}
+            sub={
+              progress.thisWeek >= prefs.weeklyGoal
+                ? "Weekly goal met"
+                : progress.streak > 1
+                  ? `${progress.streak}-week streak. Keep it going`
+                  : `${prefs.weeklyGoal - progress.thisWeek} more to reach your goal`
+            }
+            good={progress.thisWeek >= prefs.weeklyGoal}
+            href="/history"
           />
           <Tile label="Practice time" value={`${progress.minutes} min`} sub="Speaking out loud" />
-          {progress.confidence !== null ? (
+          {progress.recentScore !== null ? (
             <Tile
-              label="Average score"
-              value={String(progress.confidence)}
+              label="Recent score"
+              value={String(progress.recentScore)}
               sub={
-                progress.confidenceGain !== null && progress.confidenceGain > 0
-                  ? `Up ${progress.confidenceGain} since you started`
-                  : "Across your latest sessions"
+                progress.scoreGain !== null && progress.scoreGain > 0
+                  ? `Up ${progress.scoreGain} points since you started`
+                  : "Average of your last few sessions"
               }
-              good={progress.confidenceGain !== null && progress.confidenceGain > 0}
+              good={progress.scoreGain !== null && progress.scoreGain > 0}
+              href="/history"
             />
           ) : (
             <Tile label="Sessions" value={String(sessions.length)} sub="All time" />
@@ -312,12 +311,33 @@ export default function CoachDashboard() {
   );
 }
 
-function Tile({ label, value, sub, good, small }: { label: string; value: string; sub?: string; good?: boolean; small?: boolean }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+function Tile({
+  label,
+  value,
+  sub,
+  good,
+  small,
+  href,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  good?: boolean;
+  small?: boolean;
+  href?: string;
+}) {
+  const body = (
+    <div className={cn("h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm", href && "transition hover:border-blue-300")}>
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className={cn("mt-1 font-semibold text-slate-900", small ? "text-lg leading-snug" : "text-2xl")}>{value}</p>
       {sub && <p className={cn("text-xs", good ? "text-emerald-700" : "text-slate-500")}>{sub}</p>}
     </div>
+  );
+  return href ? (
+    <Link href={href} aria-label={`${label}: ${value}. See your progress`}>
+      {body}
+    </Link>
+  ) : (
+    body
   );
 }

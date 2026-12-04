@@ -24,7 +24,11 @@ export interface CoachPreferences {
   offerWarmUp: boolean;
   /** Ask "how did that feel?" after each session. */
   askReflection: boolean;
+  /** Practice sessions to aim for each week (1-7), shown on the Progress page. */
+  weeklyGoal: number;
 }
+
+export const WEEKLY_GOAL_OPTIONS = [1, 2, 3, 4, 5, 7] as const;
 
 export const DEFAULT_PREFERENCES: CoachPreferences = {
   feedbackAmount: 3,
@@ -35,6 +39,7 @@ export const DEFAULT_PREFERENCES: CoachPreferences = {
   aboutMe: "",
   offerWarmUp: true,
   askReflection: true,
+  weeklyGoal: 3,
 };
 
 export const ABOUT_ME_MAX = 500;
@@ -97,6 +102,10 @@ export function sanitizePreferences(raw: unknown): CoachPreferences {
     aboutMe: typeof r.aboutMe === "string" ? r.aboutMe.trim().slice(0, ABOUT_ME_MAX) : "",
     offerWarmUp: typeof r.offerWarmUp === "boolean" ? r.offerWarmUp : d.offerWarmUp,
     askReflection: typeof r.askReflection === "boolean" ? r.askReflection : d.askReflection,
+    weeklyGoal:
+      typeof r.weeklyGoal === "number" && Number.isFinite(r.weeklyGoal)
+        ? Math.min(7, Math.max(1, Math.round(r.weeklyGoal)))
+        : d.weeklyGoal,
   };
 }
 

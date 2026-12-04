@@ -7,13 +7,13 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
-  Clock,
   CloudUpload,
+  Flame,
   Heart,
   Mic,
   Sparkles,
+  Target,
   Trash2,
-  Trophy,
 } from "lucide-react";
 import { clearSessions, deleteSession, deviceSessionCount, importDeviceSessions, listSessions } from "@/lib/sessions";
 import { devicePhraseCount, importDevicePhrases, listPhrases } from "@/lib/phrasebook";
@@ -21,6 +21,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { usePreferences } from "@/lib/preferences-store";
 import { shouldShowScore } from "@/lib/preferences";
 import { getScenario } from "@/lib/scenarios";
+import { groupByDay, scoreChange, scoreSeries, sessionsInWeek, startOfWeek, weekStreak } from "@/lib/progress";
+import ProgressCalendar from "@/components/ProgressCalendar";
+import ScoreTrend from "@/components/ScoreTrend";
 import type { Reflection, SpeechSession } from "@/lib/types";
 import { cn, formatDate, formatTime, scoreBg } from "@/lib/utils";
 
@@ -87,15 +90,22 @@ export default function HistoryPage() {
     const reflections = sessions.filter((s) => s.reflection).map((s) => s.reflection!.comfort);
     const recentComfort = average(reflections.slice(0, 5));
     const earlierComfort = average(reflections.slice(5, 10));
-    const scored = sessions.filter((s) => shouldShowScore(prefs, getScenario(s.scenario)?.id));
+    const today = new Date();
+    const byDay = groupByDay(sessions);
+    const allPoints = scoreSeries(sessions, (s) => shouldShowScore(prefs, getScenario(s.scenario)?.id), Infinity);
+    const points = allPoints.slice(-20);
     return {
       count: sessions.length,
       totalPracticeSeconds: sessions.reduce((a, s) => a + (s.analysis.metrics?.durationSeconds ?? 0), 0),
       recentComfort,
       comfortTrend: recentComfort !== null && earlierComfort !== null ? recentComfort - earlierComfort : null,
       reflectionCount: reflections.length,
-      avgScore: scored.length ? Math.round(average(scored.map((s) => s.analysis.overallScore ?? 0))!) : null,
-      scoredCount: scored.length,
+      today,
+      byDay,
+      thisWeek: sessionsInWeek(byDay, startOfWeek(today)),
+      streak: weekStreak(byDay, today),
+      points,
+      change: scoreChange(allPoints),
     };
   }, [sessions, prefs]);
 
@@ -126,14 +136,14 @@ export default function HistoryPage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Practice history</h1>
-          <p className="mt-1 text-sm text-slate-500">Every practice run, and how far you&apos;ve come.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Your progress</h1>
+          <p className="mt-1 text-sm text-slate-600">See when you practiced, keep your weekly goal, and look back at any session.</p>
         </div>
         <Link
           href="/practice"
           className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
-          <Mic className="h-4 w-4" /> Practice Now
+          <Mic className="h-4 w-4" /> Start practicing
         </Link>
       </header>
 
@@ -207,17 +217,22 @@ export default function HistoryPage() {
       ) : (
         <>
           {stats && (
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              <GoalCard count={stats.thisWeek} goal={prefs.weeklyGoal} />
               <StatCard
-                icon={Mic}
-                label="Practice sessions"
-                value={String(stats.count)}
-                sub={`${formatTime(stats.totalPracticeSeconds)} of speaking`}
+                icon={Flame}
+                label="Week streak"
+                value={stats.streak ? plural(stats.streak, "week") : "Start one"}
+                sub={
+                  stats.streak
+                    ? "Weeks in a row you practiced"
+                    : "Practice this week to start a streak"
+                }
               />
               <StatCard
                 icon={Heart}
                 label="How practice feels"
-                value={stats.recentComfort !== null ? comfortWord(stats.recentComfort) : "Not recorded yet"}
+                value={stats.recentComfort !== null ? comfortWord(stats.recentComfort) : "No check-ins yet"}
                 sub={
                   stats.comfortTrend !== null
                     ? stats.comfortTrend > 0.25
@@ -237,22 +252,43 @@ export default function HistoryPage() {
                 sub="Your phrasebook"
                 href="/phrasebook"
               />
-              {stats.avgScore !== null ? (
-                <StatCard
-                  icon={Trophy}
-                  label="Average score"
-                  value={String(stats.avgScore)}
-                  sub={prefs.showScores === "always" ? `Across ${stats.scoredCount} sessions` : "Interviews and pitches"}
-                />
-              ) : (
-                <StatCard icon={Clock} label="Last practice" value={formatDate(sessions[0].createdAt).split(",")[0]} sub={sessions[0].scenario} />
-              )}
+            </section>
+          )}
+
+          {stats && <ProgressCalendar byDay={stats.byDay} weeklyGoal={prefs.weeklyGoal} today={stats.today} />}
+
+          {stats && stats.points.length >= 2 && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="trend-title">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 id="trend-title" className="text-base font-semibold text-slate-900">
+                    Score over time
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    {prefs.showScores === "always" ? "Your" : "Your interview and pitch"} scores from the last {stats.points.length} sessions.
+                  </p>
+                </div>
+                {stats.change !== null && (
+                  <p className="text-sm text-slate-700">
+                    {stats.change > 0
+                      ? `Up ${stats.change} points since you started`
+                      : stats.change < 0
+                        ? `${Math.abs(stats.change)} points lower lately. Scores move around, and that's normal`
+                        : "Steady since you started"}
+                  </p>
+                )}
+              </div>
+              <div className="mt-4">
+                <ScoreTrend points={stats.points} />
+              </div>
             </section>
           )}
 
           <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-semibold text-slate-900">Session history</h2>
+              <h2 className="text-base font-semibold text-slate-900">
+                All sessions <span className="font-normal text-slate-500">({sessions.length})</span>
+              </h2>
               <button type="button" onClick={handleClearAll} className="text-xs font-medium text-slate-500 hover:text-rose-600">
                 Clear all
               </button>
@@ -298,7 +334,7 @@ export default function HistoryPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(s.id)}
-                      className="rounded-lg p-2 text-slate-500 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 group-hover:opacity-100"
+                      className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label="Delete session"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -317,6 +353,44 @@ export default function HistoryPage() {
   );
 }
 
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** This week's sessions against the weekly goal, with a small meter. */
+function GoalCard({ count, goal }: { count: number; goal: number }) {
+  const met = count >= goal;
+  const left = goal - count;
+  return (
+    <div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:flex">
+        {met ? <CheckCircle2 className="h-5 w-5" /> : <Target className="h-5 w-5" />}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">This week</p>
+        <p className="text-xl font-semibold text-slate-900">
+          {count} <span className="text-sm font-normal text-slate-500">of {goal}</span>
+        </p>
+        <div
+          className="mt-1.5 flex gap-0.5"
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={goal}
+          aria-valuenow={Math.min(count, goal)}
+          aria-label="Weekly goal progress"
+        >
+          {Array.from({ length: goal }).map((_, i) => (
+            <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < count ? "bg-blue-600" : "bg-slate-200")} />
+          ))}
+        </div>
+        <p className="mt-1 truncate text-xs text-slate-500">
+          {met ? "Goal met. Nice work!" : `${plural(left, "session")} to go`}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function StatCard({
   icon: Icon,
   label,
@@ -331,14 +405,14 @@ function StatCard({
   href?: string;
 }) {
   const body = (
-    <div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+    <div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 transition hover:border-slate-300">
+      <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:flex">
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="truncate text-xl font-semibold text-slate-900">{value}</p>
-        {sub && <p className="truncate text-xs text-slate-500">{sub}</p>}
+        <p className="text-xl font-semibold leading-tight text-slate-900">{value}</p>
+        {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
       </div>
     </div>
   );

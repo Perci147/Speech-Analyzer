@@ -10,14 +10,15 @@ import {
   SCORE_OPTIONS,
   SKIP_TOPIC_OPTIONS,
   SPEECH_PATTERN_OPTIONS,
+  WEEKLY_GOAL_OPTIONS,
   type CoachPreferences,
 } from "@/lib/preferences";
 import { THEME_OPTIONS, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({ title, hint, id, children }: { title: string; hint?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section id={id} className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-base font-semibold text-slate-900">{title}</h2>
       {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
       <div className="mt-4">{children}</div>
@@ -94,6 +95,12 @@ export default function SettingsPage() {
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => setPrefs(loadedPrefs), [loadedPrefs]);
+
+  // Links like /settings#weekly-goal: the sections only render once preferences load, so scroll then.
+  useEffect(() => {
+    if (!loaded || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [loaded]);
 
   const update = <K extends keyof CoachPreferences>(key: K, value: CoachPreferences[K]) => {
     setPrefs((p) => ({ ...p, [key]: value }));
@@ -236,6 +243,35 @@ export default function SettingsPage() {
             checked={prefs.askReflection}
             onChange={(on) => update("askReflection", on)}
           />
+        </div>
+      </Section>
+
+      <Section
+        id="weekly-goal"
+        title="Weekly practice goal"
+        hint="How many sessions you'd like to do each week. Your Progress calendar marks the weeks you reach it."
+      >
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sessions per week">
+          {WEEKLY_GOAL_OPTIONS.map((n) => {
+            const selected = prefs.weeklyGoal === n;
+            return (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => update("weeklyGoal", n)}
+                className={cn(
+                  "rounded-xl border px-4 py-2.5 text-sm font-medium transition",
+                  selected
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-slate-200 text-slate-800 hover:bg-slate-50"
+                )}
+              >
+                {n === 7 ? "Every day" : `${n} a week`}
+              </button>
+            );
+          })}
         </div>
       </Section>
 

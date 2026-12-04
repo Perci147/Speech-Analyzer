@@ -23,3 +23,25 @@ body {
 ::selection {
   @apply bg-blue-600 text-white;
 }
+
+/*
+ * Progress charts. Validated with the dataviz palette checker:
+ *  - chart accent: blue-600 on white, blue-500 on slate-900 (lightness band and 3:1 contrast)
+ *  - calendar shading (1, 2, 3+ sessions): an ordered single-hue ramp whose lightest
+ *    step clears 2:1 against the page. Day numbers on each step meet 4.5:1.
+ */
+:root {
+  --chart-accent: 37 99 235;
+  --chart-grid: 226 232 240;
+}
+.dark {
+  --chart-accent: 59 130 246;
+  --chart-grid: 30 41 59;
+}
+
+.heat-1 { background-color: #60a5fa; color: #0f172a; }
+.heat-2 { background-color: #2563eb; color: #ffffff; }
+.heat-3 { background-color: #1e3a8a; color: #ffffff; }
+.dark .heat-1 { background-color: #1d4ed8; color: #ffffff; }
+.dark .heat-2 { background-color: #3b82f6; color: #020617; }
+.dark .heat-3 { background-color: #93c5fd; color: #020617; }

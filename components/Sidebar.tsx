@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, History, LayoutDashboard, LogIn, LogOut, Mic, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
+import { BookOpen, CalendarDays, LayoutDashboard, LogIn, LogOut, Mic, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setThemeChoice, useIsDark } from "@/lib/theme";
 import { useAuth } from "@/components/AuthProvider";
@@ -10,7 +10,7 @@ import { useAuth } from "@/components/AuthProvider";
 const links = [
   { href: "/", label: "Coach", icon: LayoutDashboard },
   { href: "/practice", label: "Practice Studio", short: "Practice", icon: Mic },
-  { href: "/history", label: "History", icon: History },
+  { href: "/history", label: "Progress", icon: CalendarDays },
   { href: "/phrasebook", label: "Phrasebook", short: "Phrases", icon: BookOpen },
   { href: "/settings", label: "Preferences", short: "Settings", icon: SlidersHorizontal },
 ];
