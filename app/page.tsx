@@ -15,6 +15,8 @@ import type { SpeechSession } from "@/lib/types";
 import { groupByDay, scoreChange, scoreSeries, sessionsInWeek, startOfWeek, weekStreak } from "@/lib/progress";
 import { cn, formatDate } from "@/lib/utils";
 
+const PLACEHOLDER_DAY = new Date(2000, 0, 1);
+
 function greeting(now: Date): string {
   const h = now.getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
@@ -72,8 +74,11 @@ export default function CoachDashboard() {
       .catch(() => setSessions([]));
   }, [authLoading, user?.id]);
 
-  const tip = tipForDay(now ?? new Date(0));
-  const warmUp = warmUpForDay(now ?? new Date(0));
+  // Until the visitor's date is known, use a fixed placeholder that is the same date in every time zone
+  // (new Date(0) is Dec 31 in the Americas but Jan 1 on the server), and keep the picks hidden.
+  const tip = tipForDay(now ?? PLACEHOLDER_DAY);
+  const warmUp = warmUpForDay(now ?? PLACEHOLDER_DAY);
+  const hideUntilDated = now ? "" : " invisible";
   const name = firstName(user?.email);
 
   const progress = useMemo(() => {
@@ -126,10 +131,10 @@ export default function CoachDashboard() {
       <section className="grid gap-5 lg:grid-cols-5">
         <div className="keep-light rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 lg:col-span-3">
           <p className="flex items-center gap-2 text-sm font-medium text-blue-50">
-            <Sunrise className="h-4 w-4" /> Today&apos;s warm-up · {warmUp.seconds} seconds
+            <Sunrise className="h-4 w-4" /> Today&apos;s warm-up<span className={hideUntilDated}> · {warmUp.seconds} seconds</span>
           </p>
-          <h2 className="mt-3 text-2xl font-semibold">{warmUp.title}</h2>
-          <p className="mt-2 max-w-md text-blue-50">{warmUp.summary}</p>
+          <h2 className={`mt-3 text-2xl font-semibold${hideUntilDated}`}>{warmUp.title}</h2>
+          <p className={`mt-2 max-w-md text-blue-50${hideUntilDated}`}>{warmUp.summary}</p>
           <button
             type="button"
             onClick={() => setShowWarmUp(true)}
@@ -142,9 +147,9 @@ export default function CoachDashboard() {
           <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
             <Lightbulb className="h-4 w-4" /> Coach&apos;s tip of the day
           </p>
-          <h2 className="mt-3 text-xl font-semibold text-slate-900">{tip.title}</h2>
-          <p className="mt-2 text-slate-600">{tip.body}</p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <h2 className={`mt-3 text-xl font-semibold text-slate-900${hideUntilDated}`}>{tip.title}</h2>
+          <p className={`mt-2 text-slate-600${hideUntilDated}`}>{tip.body}</p>
+          <div className={`mt-5 flex flex-wrap gap-2${hideUntilDated}`}>
             {tip.tags.map((t) => (
               <span key={t} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
                 {t}
