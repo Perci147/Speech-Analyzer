@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The theme script adds "dark" to <html> before React loads, so hydration warnings there are expected.
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    // Dark by default. The theme script switches it before React loads, so hydration warnings there are expected.
+    <html lang="en" className={`${inter.variable} dark`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

@@ -10,10 +10,11 @@ import { blobToBase64 } from "@/lib/audio-client";
 import { MAX_FOLLOW_UPS, type Listener } from "@/lib/interactive";
 import { checkMilestones } from "@/lib/milestones";
 import type { CoachPreferences } from "@/lib/preferences";
-import { speak, stopSpeaking, useReadAloud } from "@/lib/speak";
+import { primeAudio, speak, stopSpeaking, useReadAloud, useSpeakStatus, useVoiceChoice } from "@/lib/speak";
 import type { FollowUpCheck, FollowUpQuestion, SpeakingIntent } from "@/lib/types";
 import { clock, useRecorder } from "@/lib/use-recorder";
 import { cn } from "@/lib/utils";
+import { VOICE_OPTIONS, type VoiceChoice } from "@/lib/voices";
 
 interface Turn extends FollowUpQuestion {
   check?: FollowUpCheck;
@@ -47,7 +48,9 @@ export default function FollowUpPractice({
   const [status, setStatus] = useState<Status>("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [retryNote, setRetryNote] = useState<string | null>(null);
-  const [readAloud, setReadAloud, canReadAloud] = useReadAloud();
+  const [readAloud, setReadAloud] = useReadAloud();
+  const [voice, setVoice] = useVoiceChoice();
+  const speech = useSpeakStatus();
   const turnsRef = useRef<Turn[]>([]);
   turnsRef.current = turns;
 
@@ -59,12 +62,32 @@ export default function FollowUpPractice({
   const finished = turns.length > 0 && !waitingForAnswer && !lastCheck?.nextQuestion;
   const ended = Boolean(lastCheck?.safety.concern);
 
-  const say = useCallback((text: string) => readAloud && speak(text), [readAloud]);
+  const say = useCallback((text: string) => readAloud && void speak(text, voice), [readAloud, voice]);
+
+  // Hearing the current question again is the quickest way to compare the two voices.
+  const chooseVoice = (next: VoiceChoice) => {
+    setVoice(next);
+    if (readAloud && current) {
+      primeAudio();
+      void speak(current.question, next);
+    }
+  };
+
+  const replay = (text: string) => {
+    if (speech.text === text && speech.state !== "idle") {
+      stopSpeaking();
+      return;
+    }
+    primeAudio();
+    void speak(text, voice);
+  };
 
   const answeredTurns = () =>
     turnsRef.current.filter((t) => t.check).map((t) => ({ question: t.question, answer: t.check!.transcript }));
 
   const ask = async () => {
+    // Unlocks audio during this click, so the question can be read aloud when it arrives.
+    if (readAloud) primeAudio();
     setApiError(null);
     setRetryNote(null);
     setStatus("asking");
@@ -169,7 +192,7 @@ export default function FollowUpPractice({
             {MAX_FOLLOW_UPS} questions.
           </p>
         </div>
-        {canReadAloud && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setReadAloud(!readAloud)}
@@ -179,7 +202,27 @@ export default function FollowUpPractice({
             {readAloud ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             Read questions aloud: {readAloud ? "On" : "Off"}
           </button>
-        )}
+          {readAloud && (
+            <div role="radiogroup" aria-label="Voice" className="inline-flex rounded-lg border border-slate-200 p-0.5">
+              {VOICE_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={voice === o.value}
+                  onClick={() => chooseVoice(o.value)}
+                  title={o.description}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 text-xs font-medium transition",
+                    voice === o.value ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-50"
+                  )}
+                >
+                  {o.label} voice
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {turns.length === 0 && (
@@ -204,16 +247,24 @@ export default function FollowUpPractice({
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     {listener.label} · Question {i + 1}
                   </p>
-                  {canReadAloud && (
-                    <button
-                      type="button"
-                      onClick={() => speak(t.question)}
-                      className="rounded-md p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
-                      aria-label={`Read question ${i + 1} aloud`}
-                    >
+                  <button
+                    type="button"
+                    onClick={() => replay(t.question)}
+                    className="rounded-md p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                    aria-label={
+                      speech.text === t.question && speech.state !== "idle"
+                        ? `Stop reading question ${i + 1}`
+                        : `Read question ${i + 1} aloud`
+                    }
+                  >
+                    {speech.text === t.question && speech.state === "loading" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : speech.text === t.question && speech.state === "playing" ? (
+                      <Square className="h-4 w-4" />
+                    ) : (
                       <Volume2 className="h-4 w-4" />
-                    </button>
-                  )}
+                    )}
+                  </button>
                 </div>
                 <p className="mt-1 text-base font-medium text-slate-900">{t.question}</p>
                 {t.why && <p className="mt-1 text-xs text-slate-600">{t.why}</p>}

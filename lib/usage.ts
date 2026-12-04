@@ -63,6 +63,11 @@ export function spinCaller(caller: Caller): Caller {
   return { ...caller, key: `${caller.key}:spin`, limit: caller.limit * 3 };
 }
 
+/** Questions read aloud are a few seconds each (up to three per follow-up, plus replays), so ten times the allowance. */
+export function voiceCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:voice`, limit: caller.limit * 10 };
+}
+
 /** Limits are only enforced when the Supabase secret key is configured. */
 export function usageLimitsEnabled(): boolean {
   return getSupabaseAdminClient() !== null;
