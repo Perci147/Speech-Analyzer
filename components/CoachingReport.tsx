@@ -28,6 +28,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import DrillPractice from "@/components/DrillPractice";
+import FollowUpPractice from "@/components/FollowUpPractice";
+import { followUpListener } from "@/lib/interactive";
 import SupportResources from "@/components/SupportResources";
 import WarmUp from "@/components/WarmUp";
 import { COMFORT_LABELS, ReflectionCard } from "@/components/ResultsV2";
@@ -187,6 +189,8 @@ export default function CoachingReport({
   const delta = previous && showScore ? score - (previous.analysis.overallScore ?? 0) : null;
   const headline = isV4 ? a.bottomLine || a.encouragingHook : a.encouragingHook;
   const exercise = a.coachingExercise;
+  const listener = followUpListener(profile?.id);
+  const canFollowUp = Boolean(listener && a.transcript?.trim() && !a.safety?.concern);
 
   return (
     <div className="space-y-8">
@@ -391,6 +395,17 @@ export default function CoachingReport({
         </>
       ) : (
         <LegacyCoachingSections session={session} />
+      )}
+
+      {canFollowUp && listener && (
+        <FollowUpPractice
+          listener={listener}
+          scenario={session.scenario}
+          question={session.customQuestion}
+          intent={session.intent}
+          transcript={a.transcript}
+          prefs={prefs}
+        />
       )}
 
       {previous && (

@@ -24,6 +24,8 @@ import { getScenario } from "@/lib/scenarios";
 import { groupByDay, scoreChange, scoreSeries, sessionsInWeek, startOfWeek, weekStreak } from "@/lib/progress";
 import ProgressCalendar from "@/components/ProgressCalendar";
 import ScoreTrend from "@/components/ScoreTrend";
+import { MilestonesSection } from "@/components/Milestones";
+import { importDeviceActivity } from "@/lib/activity";
 import type { Reflection, SpeechSession } from "@/lib/types";
 import { cn, formatDate, formatTime, scoreBg } from "@/lib/utils";
 
@@ -75,6 +77,7 @@ export default function HistoryPage() {
     try {
       const s = await importDeviceSessions();
       const p = await importDevicePhrases();
+      await importDeviceActivity();
       const parts = [s && `${s} session${s === 1 ? "" : "s"}`, p && `${p} phrase${p === 1 ? "" : "s"}`].filter(Boolean);
       setImportMessage(`Saved ${parts.join(" and ")} to your account.`);
       await reload();
@@ -283,6 +286,8 @@ export default function HistoryPage() {
               </div>
             </section>
           )}
+
+          {prefs.showMilestones && <MilestonesSection sessions={sessions} weeklyGoal={prefs.weeklyGoal} />}
 
           <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">

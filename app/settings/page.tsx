@@ -231,7 +231,7 @@ export default function SettingsPage() {
         </p>
       </Section>
 
-      <Section title="Practice routine">
+      <Section id="practice-routine" title="Practice routine">
         <div className="space-y-1">
           <CheckRow
             label="Offer a short calming exercise before I record"
@@ -242,6 +242,11 @@ export default function SettingsPage() {
             label='Ask "how did that feel?" after each practice'
             checked={prefs.askReflection}
             onChange={(on) => update("askReflection", on)}
+          />
+          <CheckRow
+            label="Show milestones on my Progress page, with a short note when I earn one"
+            checked={prefs.showMilestones}
+            onChange={(on) => update("showMilestones", on)}
           />
         </div>
       </Section>

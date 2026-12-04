@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Mic, Square, TrendingUp, VolumeX } from "lucide-react";
 import SupportResources from "@/components/SupportResources";
 import Waveform from "@/components/Waveform";
-import { MAX_DRILL_SECONDS, RECORDING_BITS_PER_SECOND } from "@/lib/audio-limits";
-import { blobToBase64, microphoneErrorMessage, pickMimeType } from "@/lib/audio-client";
+import { MAX_DRILL_SECONDS } from "@/lib/audio-limits";
+import { blobToBase64 } from "@/lib/audio-client";
+import { logActivity } from "@/lib/activity";
+import { checkMilestones } from "@/lib/milestones";
+import { clock, useRecorder } from "@/lib/use-recorder";
 import type { CoachPreferences } from "@/lib/preferences";
 import type { CoachingExercise, DrillCheck, SpeakingIntent } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -17,13 +20,6 @@ interface Attempt {
   seconds: number;
 }
 
-type Status = "idle" | "recording" | "checking";
-
-const MIN_SECONDS = 2;
-
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 function Badge({ check }: { check: DrillCheck }) {
   if (check.noSpeech) {
@@ -46,7 +42,7 @@ function Badge({ check }: { check: DrillCheck }) {
 
 /**
  * "Try it out loud": record a short try at the report's drill and get quick feedback on just
- * that skill. Tries live on this page only; nothing is saved.
+ * that skill. Recordings stay on this page; only a note that you practiced is kept, for milestones.
  */
 export default function DrillPractice({
   drill,
@@ -61,42 +57,18 @@ export default function DrillPractice({
   intent?: SpeakingIntent;
   prefs: CoachPreferences;
 }) {
-  const [status, setStatus] = useState<Status>("idle");
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [elapsed, setElapsed] = useState(0);
+  const [checking, setChecking] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<number | null>(null);
-  const startedAtRef = useRef(0);
-  const cancelledRef = useRef(false);
   const attemptsRef = useRef<Attempt[]>([]);
   attemptsRef.current = attempts;
 
-  const stopTimer = useCallback(() => {
-    if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    timerRef.current = null;
-  }, []);
-
-  // Release the microphone and recordings when leaving the page.
-  useEffect(() => {
-    return () => {
-      stopTimer();
-      const recorder = recorderRef.current;
-      if (recorder && recorder.state !== "inactive") {
-        cancelledRef.current = true;
-        recorder.stop();
-      }
-      recorder?.stream.getTracks().forEach((t) => t.stop());
-      attemptsRef.current.forEach((a) => URL.revokeObjectURL(a.audioUrl));
-    };
-  }, [stopTimer]);
+  // Release the recordings when leaving the page.
+  useEffect(() => () => attemptsRef.current.forEach((a) => URL.revokeObjectURL(a.audioUrl)), []);
 
   const check = useCallback(
     async (blob: Blob, seconds: number) => {
-      setStatus("checking");
+      setChecking(true);
       const audioUrl = URL.createObjectURL(blob);
       try {
         const previous = attemptsRef.current[0];
@@ -118,77 +90,33 @@ export default function DrillPractice({
         const json = await res.json().catch(() => null);
         if (!res.ok || !json) {
           URL.revokeObjectURL(audioUrl);
-          setError(json?.error ?? "Your coach couldn't check that try. Please try again.");
+          setApiError(json?.error ?? "Your coach couldn't check that try. Please try again.");
           return;
         }
-        setAttempts((list) => [{ number: list.length + 1, check: json as DrillCheck, audioUrl, seconds }, ...list]);
+        const result = json as DrillCheck;
+        setAttempts((list) => [{ number: list.length + 1, check: result, audioUrl, seconds }, ...list]);
+        if (!result.noSpeech && !result.safety.concern) {
+          void logActivity("drill", { scenario, landed: result.landed }).then(checkMilestones);
+        }
       } catch {
         URL.revokeObjectURL(audioUrl);
-        setError("We couldn't reach your coach. Check your connection and try again.");
+        setApiError("We couldn't reach your coach. Check your connection and try again.");
       } finally {
-        setStatus("idle");
+        setChecking(false);
       }
     },
     [drill, scenario, question, intent, prefs]
   );
 
-  const start = useCallback(async () => {
-    setError(null);
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setError("Your browser doesn't support the microphone here.");
-      return;
-    }
-    try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const mimeType = pickMimeType();
-      const recorder = new MediaRecorder(mediaStream, {
-        ...(mimeType ? { mimeType } : {}),
-        audioBitsPerSecond: RECORDING_BITS_PER_SECOND,
-      });
-      chunksRef.current = [];
-      cancelledRef.current = false;
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        mediaStream.getTracks().forEach((t) => t.stop());
-        setStream(null);
-        stopTimer();
-        const seconds = Math.round((Date.now() - startedAtRef.current) / 1000);
-        if (cancelledRef.current) {
-          setStatus("idle");
-          return;
-        }
-        if (seconds < MIN_SECONDS) {
-          setError("That try was very short. Record a few seconds, following the steps above.");
-          setStatus("idle");
-          return;
-        }
-        void check(new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || "audio/webm" }), seconds);
-      };
-      recorderRef.current = recorder;
-      setStream(mediaStream);
-      setElapsed(0);
-      setStatus("recording");
-      recorder.start(250);
-      startedAtRef.current = Date.now();
-      stopTimer();
-      timerRef.current = window.setInterval(() => {
-        const secs = Math.floor((Date.now() - startedAtRef.current) / 1000);
-        setElapsed(secs);
-        if (secs >= MAX_DRILL_SECONDS && recorder.state === "recording") recorder.stop();
-      }, 250);
-    } catch (err) {
-      setError(microphoneErrorMessage(err));
-      setStatus("idle");
-    }
-  }, [check, stopTimer]);
-
-  const stop = useCallback((cancel: boolean) => {
-    cancelledRef.current = cancel;
-    const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-  }, []);
+  const { recording, stream, elapsed, error: micError, start, stop } = useRecorder({
+    maxSeconds: MAX_DRILL_SECONDS,
+    onComplete: (blob, seconds) => void check(blob, seconds),
+  });
+  const error = micError ?? apiError;
+  const begin = () => {
+    setApiError(null);
+    void start();
+  };
 
   return (
     <div className="mt-6 border-t border-slate-200 pt-6">
@@ -199,7 +127,7 @@ export default function DrillPractice({
         Record one try (up to {MAX_DRILL_SECONDS} seconds). Your coach will tell you how it went, just for this drill.
       </p>
 
-      {status === "recording" ? (
+      {recording ? (
         <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-4">
           <div className="flex items-center justify-between text-sm">
             <span className="flex items-center gap-2 font-medium text-blue-800">
@@ -223,14 +151,14 @@ export default function DrillPractice({
             </button>
           </div>
         </div>
-      ) : status === "checking" ? (
+      ) : checking ? (
         <p className="mt-4 flex items-center gap-2 text-sm text-slate-600" role="status">
           <Loader2 className="h-4 w-4 animate-spin text-blue-600" /> Listening to your try…
         </p>
       ) : (
         <button
           type="button"
-          onClick={start}
+          onClick={begin}
           className={cn(
             "mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm",
             attempts.length

@@ -202,6 +202,33 @@ create policy "Users delete own phrases" on public.saved_phrases
 revoke all on public.saved_phrases from anon;
 grant select, insert, delete on public.saved_phrases to authenticated;
 
+-- Quick practice that is not a full session (drill tries, follow-up answers, Topic Spins).
+-- Used for milestones. Rows are only added, never changed.
+create table if not exists public.practice_activity (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('drill', 'follow-up', 'topic-spin')),
+  scenario text check (scenario is null or char_length(scenario) <= 200),
+  landed boolean
+);
+
+create index if not exists practice_activity_user_created_idx
+  on public.practice_activity (user_id, created_at desc);
+
+alter table public.practice_activity enable row level security;
+
+drop policy if exists "Users read own activity" on public.practice_activity;
+create policy "Users read own activity" on public.practice_activity
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add own activity" on public.practice_activity;
+create policy "Users add own activity" on public.practice_activity
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+revoke all on public.practice_activity from anon;
+grant select, insert on public.practice_activity to authenticated;
+
 ------------------------------------------------------------------------------
 -- 4. Server access. The server's secret key (service_role) bypasses row level
 --    security by design and is never sent to browsers. These grants make projects
@@ -212,3 +239,4 @@ grant select, insert, update, delete on public.practice_sessions to service_role
 grant select, insert, update, delete on public.user_preferences to service_role;
 grant select, insert, update, delete on public.saved_phrases to service_role;
 grant select, insert, update, delete on public.analysis_usage to service_role;
+grant select, insert, update, delete on public.practice_activity to service_role;

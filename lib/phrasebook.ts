@@ -7,6 +7,7 @@
 import { v4 as uuidv4 } from "uuid";
 import type { SavedPhrase } from "./types";
 import { currentAccount, readLocal, removeLocal, writeLocal } from "./account";
+import { checkMilestones } from "./milestones";
 
 const LOCAL_KEY = "speech-analyzer:phrasebook";
 export const PHRASE_MAX = 1000;
@@ -60,10 +61,14 @@ export async function savePhrase(input: Omit<SavedPhrase, "id" | "createdAt">): 
   const acct = await currentAccount();
   if (acct) {
     const { error } = await acct.supabase.from("saved_phrases").insert(toRow(phrase));
-    if (!error) return phrase;
+    if (!error) {
+      checkMilestones();
+      return phrase;
+    }
     console.error("Saving phrase to account failed, keeping on this device:", error.message);
   }
   writeLocal(LOCAL_KEY, [phrase, ...localPhrases()]);
+  checkMilestones();
   return phrase;
 }
 

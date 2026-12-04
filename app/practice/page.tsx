@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import {
+  Dices,
   AlertCircle,
   Check,
   ChevronDown,
@@ -622,6 +623,16 @@ export default function PracticeStudioPage() {
               </div>
             </dl>
           </section>
+
+          <Link
+            href="/topic-spin"
+            className="block rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40"
+          >
+            <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Dices className="h-4 w-4 text-blue-600" /> Short on time? Try Topic Spin.
+            </p>
+            <p className="mt-2 text-sm text-slate-500">A surprise topic and one minute to talk. Quick practice for thinking on your feet.</p>
+          </Link>
 
           {prefs.offerWarmUp && (
             <button
