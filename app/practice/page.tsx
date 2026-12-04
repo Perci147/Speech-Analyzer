@@ -257,7 +257,7 @@ export default function PracticeStudioPage() {
       if (!file) return;
       setError(null);
       if (!file.type.startsWith("audio/")) {
-        setError("Please choose an audio file (mp3, wav, m4a, webm, ogg, and so on).");
+        setError("Please choose an audio file, like an MP3 or a voice memo.");
         e.target.value = "";
         return;
       }
@@ -309,7 +309,7 @@ export default function PracticeStudioPage() {
       if (!res.ok || !data || data.error) {
         setErrorCode(typeof data?.code === "string" ? data.code : null);
         refreshUsage();
-        throw new Error(data?.error || `Something went wrong (${res.status}). Please try again.`);
+        throw new Error(data?.error || "Something went wrong on our end. Please try again.");
       }
 
       setAnalysisStep("Writing your coaching notes…");
@@ -322,7 +322,7 @@ export default function PracticeStudioPage() {
         analysis: data as AnalysisResult,
       };
       await saveSession(session);
-      // Kept only in this browser, for listening back (unless turned off in Preferences).
+      // Kept only in this browser, for listening back (unless turned off in Settings).
       await saveRecording(session.id, audioBlob);
       router.push(`/results/${session.id}`);
     } catch (err) {
@@ -357,7 +357,7 @@ export default function PracticeStudioPage() {
           {/* Scenario + target prompt */}
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-700" id="scenario-label">
-              Scenario
+              Situation
             </p>
             <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="scenario-label">
               {SCENARIOS.map((s) => {
@@ -386,7 +386,7 @@ export default function PracticeStudioPage() {
             </div>
 
             <label htmlFor="target-prompt" className="mt-6 block text-sm font-medium text-slate-700">
-              Target prompt
+              The question you&apos;re answering
             </label>
             <textarea
               id="target-prompt"
@@ -394,7 +394,7 @@ export default function PracticeStudioPage() {
               onChange={(e) => setPrompt(e.target.value.slice(0, PROMPT_MAX))}
               disabled={setupLocked}
               rows={2}
-              placeholder="Type the question you're answering, or pick one below."
+              placeholder="Type it in, or pick one below."
               className="mt-2 block w-full resize-y rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none disabled:bg-slate-50"
             />
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -574,9 +574,9 @@ export default function PracticeStudioPage() {
             >
               <Target className="h-5 w-5 shrink-0 text-blue-600" />
               <span className="flex-1">
-                <span className="block text-base font-semibold text-slate-900">Set an intention</span>
+                <span className="block text-base font-semibold text-slate-900">Set a goal for this practice</span>
                 <span className="block text-sm text-slate-500">
-                  Optional. Tell your coach the message you want to land and how you want to come across.
+                  Optional. Tell your coach the main point you want to get across and how you want to sound.
                 </span>
               </span>
               <ChevronDown className={cn("h-5 w-5 text-slate-500 transition", showIntent && "rotate-180")} />
@@ -608,12 +608,12 @@ export default function PracticeStudioPage() {
           </section>
 
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-semibold text-slate-900">What&apos;s common here</p>
+            <p className="text-sm font-semibold text-slate-900">What&apos;s typical here</p>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Pace</dt>
                 <dd className="font-medium text-slate-900">
-                  {scenarioDef.delivery.idealWpm[0]}–{scenarioDef.delivery.idealWpm[1]} wpm
+                  {scenarioDef.delivery.idealWpm[0]}–{scenarioDef.delivery.idealWpm[1]} words a minute
                 </dd>
               </div>
               <div className="flex justify-between gap-3">

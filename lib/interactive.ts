@@ -14,7 +14,7 @@ export interface Listener {
 
 const LISTENERS: Record<string, Listener | null> = {
   "job-interview": { label: "Your interviewer", role: "a fair, curious hiring manager interviewing them for the role" },
-  "sales-pitch": { label: "Your prospect", role: "a busy but interested potential customer hearing the pitch" },
+  "sales-pitch": { label: "A potential customer", role: "a busy but interested potential customer hearing the pitch" },
   "keynote-presentation": { label: "Someone in the audience", role: "an engaged audience member during the Q&A after the talk" },
   "elevator-pitch": { label: "Your new contact", role: "a friendly person they just met at a networking event" },
   "investor-pitch": { label: "An investor", role: "a thoughtful early-stage investor who wants to understand the business" },

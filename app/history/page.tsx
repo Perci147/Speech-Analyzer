@@ -113,7 +113,7 @@ export default function HistoryPage() {
   }, [sessions, prefs]);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Delete this session?")) return;
+    if (!window.confirm("Delete this practice?")) return;
     try {
       await deleteSession(id);
       await reload();
@@ -183,7 +183,7 @@ export default function HistoryPage() {
         <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="text-sm font-semibold text-slate-900">Your history is only saved in this browser</p>
-            <p className="text-sm text-slate-600">Create a free account to keep your sessions and phrases safe on any device.</p>
+            <p className="text-sm text-slate-600">Create a free account to keep your practices and phrases safe on any device.</p>
           </div>
           <Link
             href="/signup"
@@ -340,7 +340,7 @@ export default function HistoryPage() {
                       type="button"
                       onClick={() => handleDelete(s.id)}
                       className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                      aria-label="Delete session"
+                      aria-label="Delete this practice"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -389,7 +389,7 @@ function GoalCard({ count, goal }: { count: number; goal: number }) {
           ))}
         </div>
         <p className="mt-1 truncate text-xs text-slate-500">
-          {met ? "Goal met. Nice work!" : `${plural(left, "session")} to go`}
+          {met ? "Goal met. Nice work!" : `${plural(left, "practice")} to go`}
         </p>
       </div>
     </div>

@@ -126,7 +126,7 @@ export default function SettingsPage() {
       const where = await savePreferences(prefs);
       setStatus({ kind: "ok", text: where === "account" ? "Saved to your account." : "Saved on this device." });
     } catch (err) {
-      setStatus({ kind: "error", text: err instanceof Error ? err.message : "Could not save your preferences." });
+      setStatus({ kind: "error", text: err instanceof Error ? err.message : "Could not save your settings." });
     } finally {
       setSaving(false);
     }
@@ -135,7 +135,7 @@ export default function SettingsPage() {
   if (!loaded) {
     return (
       <div className="flex items-center justify-center py-32 text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your preferences…
+        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your settings…
       </div>
     );
   }
@@ -144,7 +144,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900">
-          <SlidersHorizontal className="h-6 w-6 text-blue-600" /> Your coaching preferences
+          <SlidersHorizontal className="h-6 w-6 text-blue-600" /> Your settings
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           The coach follows these every time you practice. There are no right answers here. Choose what helps you.
@@ -216,7 +216,7 @@ export default function SettingsPage() {
 
       <Section
         title="Extra exercises I'd like"
-        hint="Your coach supports clarity and speech patterns as growth opportunities. Check any you'd like extra, targeted exercises for. To have them left out entirely, choose “Stuttering and other speech patterns” under Topics to skip."
+        hint="Check anything you'd like extra practice exercises for. If you'd rather your coach not bring these up at all, choose “Stuttering and other speech patterns” under Topics to skip."
       >
         <div className="grid gap-1 sm:grid-cols-2">
           {SPEECH_PATTERN_OPTIONS.map((o) => (
@@ -266,7 +266,7 @@ export default function SettingsPage() {
       <Section
         id="weekly-goal"
         title="Weekly practice goal"
-        hint="How many sessions you'd like to do each week. Your Progress calendar marks the weeks you reach it."
+        hint="How many times you'd like to practice each week. Your Progress calendar marks the weeks you reach it."
       >
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sessions per week">
           {WEEKLY_GOAL_OPTIONS.map((n) => {
@@ -333,7 +333,7 @@ export default function SettingsPage() {
       <Section
         id="recordings"
         title="Recordings"
-        hint="So you can listen back to a practice with a tappable transcript. Recordings stay in this browser only and are never uploaded for storage. The newest 50 are kept. Changes right away on this device."
+        hint="Lets you play back a practice and tap any line of what you said to hear it again. Recordings are saved only in this browser, not online. The newest 50 are kept. Changes right away on this device."
       >
         <CheckRow label="Keep my recordings on this device so I can listen back" checked={keepRecordings} onChange={setKeepRecordings} />
         <div className="mt-3 flex flex-wrap items-center gap-3 px-2 text-sm">
@@ -394,7 +394,7 @@ export default function SettingsPage() {
           disabled={saving}
           className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save preferences"}
+          {saving ? "Saving…" : "Save settings"}
         </button>
       </div>
 

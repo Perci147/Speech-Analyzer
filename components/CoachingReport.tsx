@@ -59,8 +59,8 @@ const FOCUS_STYLES: Record<string, string> = {
 
 const EXERCISE_LABELS: Record<CoachingExercise["kind"], string> = {
   breathing: "Breathing",
-  "tension-release": "Tension release",
-  phrasing: "Phrasing",
+  "tension-release": "Relaxing tension",
+  phrasing: "Wording",
   vocal: "Voice",
   structure: "Structure",
 };
@@ -229,8 +229,8 @@ export default function CoachingReport({
       {a.metrics?.durationSeconds ? <span>Length: {formatTime(a.metrics.durationSeconds)}</span> : null}
       {!skip.has("pace") && a.metrics?.wpm ? (
         <span>
-          Pace: {a.metrics.wpm} wpm
-          {profile ? ` (common here: ${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]})` : ""}
+          Pace: {a.metrics.wpm} words a minute
+          {profile ? ` (typical here: ${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]})` : ""}
         </span>
       ) : null}
       {!skip.has("fillers") && (a.metrics?.fillerWordsDetected?.length ?? 0) > 0 && (
@@ -274,7 +274,7 @@ export default function CoachingReport({
             type="button"
             onClick={onDelete}
             className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-rose-600"
-            aria-label="Delete this session"
+            aria-label="Delete this practice"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -309,7 +309,7 @@ export default function CoachingReport({
               {delta > 0
                 ? `Up ${delta} points since your last try at this. Your practice is paying off.`
                 : delta === 0
-                  ? "Holding steady since your last try. Consistency is a skill too."
+                  ? "Holding steady since your last try. Steady is a skill too."
                   : "A little lower than last time, which is normal. Every run teaches you something."}
             </p>
           )}
@@ -325,8 +325,8 @@ export default function CoachingReport({
           <div>
             <p className="font-semibold text-slate-900">Your voice, your way</p>
             <p className="mt-1 text-sm text-slate-700">
-              Your coach noticed some repetitions or blocks. They never affect your score. This coaching focuses on your ideas, your
-              conviction, and easing physical tension, not on changing how you speak.
+              Your coach noticed some repeated sounds or moments where words got stuck. They never affect your score. This coaching
+              focuses on your ideas, how strongly you come across, and easing tension in your body, not on changing how you speak.
             </p>
           </div>
         </section>
@@ -340,7 +340,7 @@ export default function CoachingReport({
         <>
           {/* Expert breakdown */}
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Expert breakdown</h2>
+            <h2 className="text-lg font-semibold text-slate-900">What your coach noticed</h2>
             <div className="mt-4 grid gap-5 lg:grid-cols-3">
               <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-6">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
@@ -388,7 +388,7 @@ export default function CoachingReport({
 
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
-                  <ListOrdered className="h-4 w-4 text-blue-600" /> Structure &amp; clarity
+                  <ListOrdered className="h-4 w-4 text-blue-600" /> Clarity &amp; order
                 </p>
                 {(a.expertBreakdown?.structureAndClarity.length ?? 0) > 0 ? (
                   <ul className="mt-4 space-y-3">
@@ -507,7 +507,7 @@ export default function CoachingReport({
           </p>
           {segments.length > 0 && (
             <p className="text-xs text-slate-500">
-              To listen back with a tappable transcript, open this practice in the browser you recorded it in.
+              To play this practice back and tap through what you said, open it in the browser you recorded it in.
             </p>
           )}
         </div>

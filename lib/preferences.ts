@@ -55,7 +55,7 @@ export const FEEDBACK_STYLE_OPTIONS: { value: FeedbackStyle; label: string; desc
 
 export const SCORE_OPTIONS: { value: ScoreVisibility; label: string; description: string }[] = [
   { value: "professional", label: "Interviews and pitches only", description: "Scores can help when there's a clear standard." },
-  { value: "always", label: "Always", description: "Show a score after every session." },
+  { value: "always", label: "Always", description: "Show a score after every practice." },
   { value: "never", label: "Never", description: "Focus on your goals, not a number." },
 ];
 

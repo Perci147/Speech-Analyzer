@@ -154,7 +154,7 @@ export default function ProgressCalendar({
                     type="button"
                     onClick={() => setSelected(isSelected ? null : key)}
                     aria-pressed={isSelected}
-                    aria-label={`${shortDay(day)}${isToday ? " (today)" : ""}: ${plural(n, "session")}`}
+                    aria-label={`${shortDay(day)}${isToday ? " (today)" : ""}: ${plural(n, "practice")}`}
                     className={cn(
                       base,
                       HEAT[heatLevel(n)],
@@ -199,7 +199,7 @@ export default function ProgressCalendar({
           <span>More</span>
         </div>
         <span>
-          Goal: {plural(weeklyGoal, "session")} a week ·{" "}
+          Goal: {plural(weeklyGoal, "practice")} a week ·{" "}
           <Link href="/settings#weekly-goal" className="font-medium text-blue-700 hover:underline">
             Change
           </Link>

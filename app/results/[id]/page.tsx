@@ -118,7 +118,7 @@ function Benchmark({
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", status.tone)}>{status.label}</span>
       </div>
       <p className="mt-2 text-lg font-semibold text-slate-900">{actual}</p>
-      <p className="text-xs text-slate-500">Ideal for this scenario: {ideal}</p>
+      <p className="text-xs text-slate-500">Typical for this situation: {ideal}</p>
     </div>
   );
 }
@@ -206,7 +206,7 @@ export default function ResultsPage() {
   }).toString()}`;
 
   const handleDelete = async () => {
-    if (!window.confirm("Delete this session? This cannot be undone.")) return;
+    if (!window.confirm("Delete this practice? This cannot be undone.")) return;
     try {
       await deleteSession(session.id);
       router.push("/");
@@ -249,7 +249,7 @@ export default function ResultsPage() {
             type="button"
             onClick={handleDelete}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-rose-600"
-            aria-label="Delete session"
+            aria-label="Delete this practice"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -285,7 +285,7 @@ export default function ResultsPage() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <Metric label="Duration" value={formatTime(metrics.durationSeconds ?? 0)} icon={Clock} />
-            <Metric label="Pace" value={`${metrics.wpm ?? 0} wpm`} icon={Gauge} />
+            <Metric label="Pace" value={`${metrics.wpm ?? 0} words a minute`} icon={Gauge} />
             <Metric label="Filler words" value={String(metrics.fillerWordCount ?? 0)} icon={AudioLines} />
           </div>
         </div>
@@ -334,7 +334,7 @@ export default function ResultsPage() {
 
         {/* Fillers */}
         <Card title="Filler words" icon={AudioLines}>
-          <p className="text-sm leading-relaxed text-slate-700">{detailed.fillers || "No filler analysis available."}</p>
+          <p className="text-sm leading-relaxed text-slate-700">{detailed.fillers || "Nothing to show for filler words."}</p>
           {fillers.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {fillers.map((w) => (
@@ -354,9 +354,9 @@ export default function ResultsPage() {
             <Benchmark
               icon={Gauge}
               label="Pace"
-              actual={metrics.wpm ? `${metrics.wpm} wpm` : "—"}
-              ideal={`${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]} wpm`}
-              status={compareToRange(metrics.wpm ?? 0, profile.delivery.idealWpm, "Slower than ideal", "Faster than ideal")}
+              actual={metrics.wpm ? `${metrics.wpm} words a minute` : "—"}
+              ideal={`${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]} words a minute`}
+              status={compareToRange(metrics.wpm ?? 0, profile.delivery.idealWpm, "Slower than typical", "Faster than typical")}
             />
             <Benchmark
               icon={Clock}
@@ -394,30 +394,30 @@ export default function ResultsPage() {
           </ul>
         ) : (
           <p className="mt-4 text-sm text-slate-500">
-            This session was recorded before scenario recommendations were added. Practice again to get them.
+            This practice was recorded before tips for each situation were added. Practice again to get them.
           </p>
         )}
 
         {profile && (
           <dl className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Ideal tone</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tone that works</dt>
               <dd className="mt-1 text-slate-700">{profile.delivery.tone}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Ideal pauses</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pauses that work</dt>
               <dd className="mt-1 text-slate-700">{profile.delivery.pauses}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Ideal structure</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Order that works</dt>
               <dd className="mt-1 text-slate-700">{profile.delivery.structure}</dd>
             </div>
           </dl>
         )}
       </Card>
 
-      {/* Priority improvements */}
-      <Card title="Priority improvements" icon={Lightbulb}>
+      {/* What to work on first */}
+      <Card title="What to work on first" icon={Lightbulb}>
         {improvements.length === 0 ? (
           <p className="text-sm text-slate-500">No specific improvements were listed.</p>
         ) : (
@@ -469,13 +469,13 @@ export default function ResultsPage() {
         </Card>
         <Card title="Speaking clearly" icon={HeartHandshake}>
           <p className="text-sm leading-relaxed text-slate-700">
-            {detailed.speechImpedimentsAndArticulation || "No significant impediments detected."}
+            {detailed.speechImpedimentsAndArticulation || "Nothing to note here."}
           </p>
         </Card>
         {session.customQuestion && (
-          <Card title="Answer alignment" icon={Target} className="md:col-span-2">
+          <Card title="Did you answer the question?" icon={Target} className="md:col-span-2">
             <p className="text-sm leading-relaxed text-slate-700">
-              {detailed.questionAlignment || "No alignment feedback was returned for this prompt."}
+              {detailed.questionAlignment || "Your coach didn't leave a note on this."}
             </p>
           </Card>
         )}

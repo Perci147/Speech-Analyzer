@@ -323,7 +323,7 @@ const ListenBack = forwardRef<
 
       {children && <div className="mt-4 border-t border-slate-100 pt-4">{children}</div>}
       <p className="mt-3 text-xs text-slate-500">
-        Your recording is kept only in this browser, never uploaded for storage.{" "}
+        Your recording is saved only on this device, not online.{" "}
         <Link href="/settings#recordings" className="font-medium text-blue-700 hover:underline">
           Recording settings
         </Link>

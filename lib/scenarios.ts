@@ -45,7 +45,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     questions: [
       "Tell me about yourself.",
       "Why do you want this role?",
-      "Tell me about a time you handled a difficult stakeholder or coworker.",
+      "Tell me about a time you handled a difficult client or coworker.",
       "Describe a time you failed and what you learned from it.",
       "What is your greatest strength, and how has it helped you at work?",
       "Tell me about a time you led a project under a tight deadline.",
@@ -55,7 +55,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
   {
     id: "sales-pitch",
     name: "Sales Pitch",
-    description: "Pitch a product, handle objections, and ask for the next step.",
+    description: "Pitch a product, answer concerns, and ask for the next step.",
     gamePlan: ["Name the customer's problem first.","Show how you solve it, with one real example.","Close with a clear, easy next step."],
     delivery: {
       idealWpm: [140, 170],
@@ -78,13 +78,13 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "keynote-presentation",
     name: "Keynote Presentation",
     description: "Deliver an inspiring talk to a large audience with a memorable message.",
-    gamePlan: ["Hook them in the first 30 seconds.","Tell one story that carries your big idea.","End with a call to action, then a pause."],
+    gamePlan: ["Hook them in the first 30 seconds.","Tell one story that carries your big idea.","End by telling people what to do next, then pause."],
     delivery: {
       idealWpm: [120, 150],
       idealSeconds: [120, 300],
       tone: "Confident and inspiring. Let your voice rise and fall, and let your feelings show.",
       pacing: "Unhurried. Go a little faster for stories and slower for big ideas.",
-      pauses: "Use long, intentional pauses of 2 to 3 seconds after key ideas and before your call to action.",
+      pauses: "Use long pauses of 2 to 3 seconds after key ideas and before you ask people to act.",
       structure: "An opening that grabs attention, one big idea backed by a story, then tell people what you want them to do.",
     },
     questions: [
@@ -122,14 +122,14 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "investor-pitch",
     name: "Startup Pitch",
     aliases: ["Investor Pitch"],
-    description: "Make a credible, data-backed case for your company and your ask.",
+    description: "Make a convincing case for your company, backed by numbers, and say what you need.",
     gamePlan: ["Start with the problem and why now.","Prove it with real progress and numbers.","Finish with a confident, specific ask."],
     delivery: {
       idealWpm: [130, 150],
       idealSeconds: [120, 300],
-      tone: "Confident and credible. Passionate about the mission, grounded in data.",
+      tone: "Confident and believable. Passionate about what you're building, backed by real numbers.",
       pacing: "Steady. Slow down for numbers, market size, and what you're asking for.",
-      pauses: "Pause after each key metric and after stating your ask. Silence signals confidence.",
+      pauses: "Pause after each key number and after saying what you need. Silence shows confidence.",
       structure: "Problem, solution, who will buy it, progress so far, how you make money, your team, then what you're asking for.",
     },
     questions: [
@@ -145,14 +145,14 @@ export const SCENARIOS: ScenarioDefinition[] = [
   {
     id: "team-meeting",
     name: "Team Meeting Update",
-    description: "Give a clear, efficient update and make your asks obvious.",
+    description: "Give a clear, quick update and make any requests obvious.",
     gamePlan: ["Start with your main point.","Briefly share progress and anything in your way.","Make your ask clear, then pause for questions."],
     delivery: {
       idealWpm: [140, 160],
       idealSeconds: [60, 120],
       tone: "Clear, calm, and direct. Collaborative rather than defensive.",
       pacing: "Efficient. Respect people's time without rushing the important parts.",
-      pauses: "Pause between agenda items and after any request so people can respond.",
+      pauses: "Pause between topics and after any request so people can respond.",
       structure: "Main point first, then progress, anything in your way, and next steps or requests.",
     },
     questions: [
@@ -256,7 +256,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
   {
     id: "general-public-speaking",
     name: "General Public Speaking",
-    description: "Practice speaking off the cuff about everyday topics, with a clear beginning, middle, and end.",
+    description: "Practice speaking without a script about everyday topics, with a clear beginning, middle, and end.",
     gamePlan: ["Make your point.","Give a reason and an example.","Restate your point to finish."],
     delivery: {
       idealWpm: [130, 160],

@@ -191,7 +191,7 @@ export default function ResultsV2({
             type="button"
             onClick={onDelete}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-rose-600"
-            aria-label="Delete session"
+            aria-label="Delete this practice"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -380,9 +380,9 @@ export default function ResultsV2({
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm">
                   <Gauge className="h-4 w-4 text-slate-500" />
                   <span className="text-slate-700">
-                    Your pace: <strong>{a.metrics?.wpm ? `${a.metrics.wpm} wpm` : "not measured"}</strong>
+                    Your pace: <strong>{a.metrics?.wpm ? `${a.metrics.wpm} words a minute` : "not measured"}</strong>
                     <span className="block text-xs text-slate-500">
-                      Typical here: {profile.delivery.idealWpm[0]}–{profile.delivery.idealWpm[1]} wpm
+                      Typical here: {profile.delivery.idealWpm[0]}–{profile.delivery.idealWpm[1]} words a minute
                     </span>
                   </span>
                 </div>

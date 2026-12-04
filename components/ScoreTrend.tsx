@@ -122,7 +122,7 @@ export default function ScoreTrend({ points }: { points: ScorePoint[] }) {
       )}
 
       <table className="sr-only">
-        <caption>Scores by session</caption>
+        <caption>Scores by practice</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
