@@ -320,7 +320,7 @@ export default function TopicSpinPage() {
 
           {phase === "checking" && (
             <p className="mt-6 flex items-center gap-2 text-blue-50" role="status">
-              <Loader2 className="h-5 w-5 animate-spin" /> Listening back…
+              <Loader2 className="h-5 w-5 animate-spin" /> Your coach is listening…
             </p>
           )}
         </section>

@@ -65,7 +65,7 @@ export const SPEAKING_TIPS: SpeakingTip[] = [
   },
   {
     title: "Practice out loud, not in your head",
-    body: "Reading silently feels like practice, but your mouth needs the reps too. Even one spoken run-through makes the real moment easier.",
+    body: "Reading silently feels like practice, but your mouth needs the practice too. Even one spoken run-through makes the real moment easier.",
     tags: ["Practice"],
   },
   {

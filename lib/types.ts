@@ -83,6 +83,13 @@ export interface SafetyNote {
   message: string;
 }
 
+/** One sentence or phrase of the transcript, with when it starts in the recording. */
+export interface TranscriptSegment {
+  /** Seconds from the start of the recording. */
+  start: number;
+  text: string;
+}
+
 export interface AnalysisResult {
   /** 2 for goal-centered reports. Missing on older sessions. */
   version?: number;
@@ -144,6 +151,8 @@ export interface AnalysisResult {
   coachingExercise?: CoachingExercise;
   /** A stutter, blocks, cluttering, or involuntary repetition was noticed. Never lowers the score. */
   dysfluencyDetected?: boolean;
+  /** The transcript in timed pieces, for replay. Missing on sessions saved before replay. */
+  transcriptSegments?: TranscriptSegment[];
 }
 
 // ---- Version 3 report: the positive coaching format (strengths first, growth opportunities) ----

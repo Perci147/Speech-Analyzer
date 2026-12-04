@@ -12,6 +12,7 @@ Each clip in `clips.json` pairs a recording with the speaker's goals and coachin
 | At least 2 strengths, each starting with a short name (warning) | Strengths always come first |
 | Vocal & pace and structure & clarity notes never exceed their "how much feedback" choice | "One thing at a time" means one |
 | One drill with at least 2 steps | Advice must be actionable |
+| The transcript comes in short lines (warning if a line runs past 40 words) | Listen back needs lines to tap |
 | Stuttered speech is detected, gets a breathing or tension-release drill, and is never told to fix its fluency | Supportive of voice |
 | Quotes of the speaker never reproduce a stutter | Their words, not their repetitions |
 | No stigmatizing words ("impediment", "disorder", "deficit", "abnormal", "unprofessional", "failure") | Growth framing, never defects |

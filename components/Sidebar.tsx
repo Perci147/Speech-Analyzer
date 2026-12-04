@@ -12,7 +12,7 @@ const links = [
   { href: "/practice", label: "Practice Studio", short: "Practice", icon: Mic },
   { href: "/history", label: "Progress", icon: CalendarDays },
   { href: "/phrasebook", label: "Phrasebook", short: "Phrases", icon: BookOpen },
-  { href: "/settings", label: "Preferences", short: "Settings", icon: SlidersHorizontal },
+  { href: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
 
 function useSignOut() {

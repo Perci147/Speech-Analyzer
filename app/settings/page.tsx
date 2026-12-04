@@ -13,6 +13,7 @@ import {
   WEEKLY_GOAL_OPTIONS,
   type CoachPreferences,
 } from "@/lib/preferences";
+import { clearRecordings, useKeepRecordings, useRecordingCount } from "@/lib/recordings";
 import { primeAudio, speak, stopSpeaking, useReadAloud, useSpeakStatus, useVoiceChoice } from "@/lib/speak";
 import { THEME_OPTIONS, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,9 @@ export default function SettingsPage() {
   const [voice, setVoice] = useVoiceChoice();
   const speech = useSpeakStatus();
   const sampleBusy = speech.text === VOICE_SAMPLE && speech.state !== "idle";
+  const [keepRecordings, setKeepRecordings] = useKeepRecordings();
+  const recordingCount = useRecordingCount();
+  const [confirmClear, setConfirmClear] = useState(false);
   const { user, configured } = useAuth();
   const { prefs: loadedPrefs, loaded } = usePreferences();
   const [prefs, setPrefs] = useState<CoachPreferences>(loadedPrefs);
@@ -122,7 +126,7 @@ export default function SettingsPage() {
       const where = await savePreferences(prefs);
       setStatus({ kind: "ok", text: where === "account" ? "Saved to your account." : "Saved on this device." });
     } catch (err) {
-      setStatus({ kind: "error", text: err instanceof Error ? err.message : "Could not save your preferences." });
+      setStatus({ kind: "error", text: err instanceof Error ? err.message : "Could not save your settings." });
     } finally {
       setSaving(false);
     }
@@ -131,7 +135,7 @@ export default function SettingsPage() {
   if (!loaded) {
     return (
       <div className="flex items-center justify-center py-32 text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your preferences…
+        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your settings…
       </div>
     );
   }
@@ -140,7 +144,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900">
-          <SlidersHorizontal className="h-6 w-6 text-blue-600" /> Your coaching preferences
+          <SlidersHorizontal className="h-6 w-6 text-blue-600" /> Your settings
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           The coach follows these every time you practice. There are no right answers here. Choose what helps you.
@@ -212,7 +216,7 @@ export default function SettingsPage() {
 
       <Section
         title="Extra exercises I'd like"
-        hint="Your coach supports clarity and speech patterns as growth opportunities. Check any you'd like extra, targeted exercises for. To have them left out entirely, choose “Stuttering and other speech patterns” under Topics to skip."
+        hint="Check anything you'd like extra practice exercises for. If you'd rather your coach not bring these up at all, choose “Stuttering and other speech patterns” under Topics to skip."
       >
         <div className="grid gap-1 sm:grid-cols-2">
           {SPEECH_PATTERN_OPTIONS.map((o) => (
@@ -262,7 +266,7 @@ export default function SettingsPage() {
       <Section
         id="weekly-goal"
         title="Weekly practice goal"
-        hint="How many sessions you'd like to do each week. Your Progress calendar marks the weeks you reach it."
+        hint="How many times you'd like to practice each week. Your Progress calendar marks the weeks you reach it."
       >
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sessions per week">
           {WEEKLY_GOAL_OPTIONS.map((n) => {
@@ -326,6 +330,50 @@ export default function SettingsPage() {
         </button>
       </Section>
 
+      <Section
+        id="recordings"
+        title="Recordings"
+        hint="Lets you play back a practice and tap any line of what you said to hear it again. Recordings are saved only in this browser, not online. The newest 50 are kept. Changes right away on this device."
+      >
+        <CheckRow label="Keep my recordings on this device so I can listen back" checked={keepRecordings} onChange={setKeepRecordings} />
+        <div className="mt-3 flex flex-wrap items-center gap-3 px-2 text-sm">
+          <span className="text-slate-600">
+            {recordingCount === null
+              ? "Checking this device…"
+              : recordingCount === 0
+                ? "No recordings kept on this device."
+                : `${recordingCount} recording${recordingCount === 1 ? "" : "s"} kept on this device.`}
+          </span>
+          {(recordingCount ?? 0) > 0 &&
+            (confirmClear ? (
+              <span className="flex items-center gap-2">
+                <span className="text-slate-700">Delete them all? Your coaching reports stay.</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await clearRecordings();
+                    setConfirmClear(false);
+                  }}
+                  className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+                >
+                  Delete all
+                </button>
+                <button type="button" onClick={() => setConfirmClear(false)} className="text-xs font-medium text-slate-600 hover:text-slate-900">
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-rose-700"
+              >
+                Delete all recordings
+              </button>
+            ))}
+        </div>
+      </Section>
+
       <Section title="Appearance" hint="Changes right away on this device. You can also flip the Dark mode switch in the menu.">
         <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Appearance">
           {THEME_OPTIONS.map((o) => (
@@ -346,7 +394,7 @@ export default function SettingsPage() {
           disabled={saving}
           className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save preferences"}
+          {saving ? "Saving…" : "Save settings"}
         </button>
       </div>
 

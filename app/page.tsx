@@ -111,7 +111,7 @@ export default function CoachDashboard() {
             {name ? `, ${name}` : ""}.
           </h1>
           <p className="mt-1 text-slate-500">
-            {sessions && sessions.length > 0 ? "Every rep counts. Ready for today's practice?" : "Your personal public speaking coach is ready when you are."}
+            {sessions && sessions.length > 0 ? "Every bit of practice counts. Ready for today's?" : "Your personal public speaking coach is ready when you are."}
           </p>
         </div>
         <Link
@@ -184,7 +184,7 @@ export default function CoachDashboard() {
               sub={
                 progress.scoreGain !== null && progress.scoreGain > 0
                   ? `Up ${progress.scoreGain} points since you started`
-                  : "Average of your last few sessions"
+                  : "Average of your last few practices"
               }
               good={progress.scoreGain !== null && progress.scoreGain > 0}
               href="/history"
@@ -200,7 +200,7 @@ export default function CoachDashboard() {
           <div className="flex-1">
             <p className="font-semibold text-slate-900">Your first practice is the hardest one. Let&apos;s make it easy.</p>
             <p className="mt-1 text-sm text-slate-600">
-              Pick a scenario below, speak for a minute, and your coach will start with what you did well.
+              Pick a situation below, speak for a minute, and your coach will start with what you did well.
             </p>
           </div>
           {configured && !user && (
@@ -230,10 +230,10 @@ export default function CoachDashboard() {
         </span>
       </Link>
 
-      {/* Scenario library */}
+      {/* Situations to practice */}
       <section>
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">Scenario library</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Situations to practice</h2>
           <p className="text-sm text-slate-500">Pick a moment you want to feel ready for.</p>
         </div>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

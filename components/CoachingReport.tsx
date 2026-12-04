@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Dumbbell,
   FileText,
+  Headphones,
   HeartHandshake,
   History,
   ListOrdered,
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 import DrillPractice from "@/components/DrillPractice";
 import FollowUpPractice from "@/components/FollowUpPractice";
+import ListenBack, { type ListenBackHandle } from "@/components/ListenBack";
 import { followUpListener } from "@/lib/interactive";
 import SupportResources from "@/components/SupportResources";
 import WarmUp from "@/components/WarmUp";
@@ -38,6 +40,8 @@ import { getScenario } from "@/lib/scenarios";
 import { shouldShowScore, type CoachPreferences } from "@/lib/preferences";
 import { listSessions } from "@/lib/sessions";
 import { savePhrase } from "@/lib/phrasebook";
+import { useRecording } from "@/lib/recordings";
+import { findQuote } from "@/lib/transcript";
 import type { CoachingExercise, SpeechSession, StructureSuggestion } from "@/lib/types";
 import { cn, formatDate, formatTime } from "@/lib/utils";
 
@@ -55,8 +59,8 @@ const FOCUS_STYLES: Record<string, string> = {
 
 const EXERCISE_LABELS: Record<CoachingExercise["kind"], string> = {
   breathing: "Breathing",
-  "tension-release": "Tension release",
-  phrasing: "Phrasing",
+  "tension-release": "Relaxing tension",
+  phrasing: "Wording",
   vocal: "Voice",
   structure: "Structure",
 };
@@ -97,7 +101,7 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
   );
 }
 
-function StructureItem({ item, scenario }: { item: StructureSuggestion; scenario: string }) {
+function StructureItem({ item, scenario, onHear }: { item: StructureSuggestion; scenario: string; onHear?: () => void }) {
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const save = async () => {
     if (!item.revised) return;
@@ -116,6 +120,15 @@ function StructureItem({ item, scenario }: { item: StructureSuggestion; scenario
         <div className="mt-3 space-y-2 text-sm">
           <p className="rounded-xl bg-slate-50 p-3 text-slate-500">
             <span className="font-medium text-slate-700">You said: </span>&ldquo;{item.original}&rdquo;
+            {onHear && (
+              <button
+                type="button"
+                onClick={onHear}
+                className="ml-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 align-middle text-xs font-medium text-blue-700 hover:bg-blue-50"
+              >
+                <Headphones className="h-3.5 w-3.5" /> Hear it
+              </button>
+            )}
           </p>
           <p className="flex items-start gap-2 rounded-xl bg-blue-50 p-3 text-slate-800">
             <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
@@ -190,6 +203,43 @@ export default function CoachingReport({
   const headline = isV4 ? a.bottomLine || a.encouragingHook : a.encouragingHook;
   const exercise = a.coachingExercise;
   const listener = followUpListener(profile?.id);
+  const recording = useRecording(session.id);
+  const listenRef = useRef<ListenBackHandle>(null);
+  const segments = useMemo(() => a.transcriptSegments ?? [], [a.transcriptSegments]);
+  const fillerMarks = useMemo(
+    () => (skip.has("fillers") ? [] : a.metrics?.fillerWordsDetected ?? []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [prefs.skipTopics, a.metrics?.fillerWordsDetected]
+  );
+  // Which transcript line each "You said" quote comes from, so it can be heard again.
+  const quoteLines = useMemo(
+    () => (a.expertBreakdown?.structureAndClarity ?? []).map((s) => (s.original ? findQuote(segments, s.original, fillerMarks) : -1)),
+    [a.expertBreakdown?.structureAndClarity, segments, fillerMarks]
+  );
+  const notesByLine = useMemo(() => {
+    const map = new Map<number, StructureSuggestion>();
+    (a.expertBreakdown?.structureAndClarity ?? []).forEach((s, i) => {
+      if (quoteLines[i] >= 0 && !map.has(quoteLines[i])) map.set(quoteLines[i], s);
+    });
+    return map;
+  }, [a.expertBreakdown?.structureAndClarity, quoteLines]);
+
+  const numbers = (
+    <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+      {a.metrics?.durationSeconds ? <span>Length: {formatTime(a.metrics.durationSeconds)}</span> : null}
+      {!skip.has("pace") && a.metrics?.wpm ? (
+        <span>
+          Pace: {a.metrics.wpm} words a minute
+          {profile ? ` (typical here: ${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]})` : ""}
+        </span>
+      ) : null}
+      {!skip.has("fillers") && (a.metrics?.fillerWordsDetected?.length ?? 0) > 0 && (
+        <span>
+          Filler words ({a.metrics.fillerWordCount}): {a.metrics.fillerWordsDetected.map((w) => `“${w}”`).join(", ")}
+        </span>
+      )}
+    </div>
+  );
   const canFollowUp = Boolean(listener && a.transcript?.trim() && !a.safety?.concern);
 
   return (
@@ -224,7 +274,7 @@ export default function CoachingReport({
             type="button"
             onClick={onDelete}
             className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-rose-600"
-            aria-label="Delete this session"
+            aria-label="Delete this practice"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -259,7 +309,7 @@ export default function CoachingReport({
               {delta > 0
                 ? `Up ${delta} points since your last try at this. Your practice is paying off.`
                 : delta === 0
-                  ? "Holding steady since your last try. Consistency is a skill too."
+                  ? "Holding steady since your last try. Steady is a skill too."
                   : "A little lower than last time, which is normal. Every run teaches you something."}
             </p>
           )}
@@ -275,8 +325,8 @@ export default function CoachingReport({
           <div>
             <p className="font-semibold text-slate-900">Your voice, your way</p>
             <p className="mt-1 text-sm text-slate-700">
-              Your coach noticed some repetitions or blocks. They never affect your score. This coaching focuses on your ideas, your
-              conviction, and easing physical tension, not on changing how you speak.
+              Your coach noticed some repeated sounds or moments where words got stuck. They never affect your score. This coaching
+              focuses on your ideas, how strongly you come across, and easing tension in your body, not on changing how you speak.
             </p>
           </div>
         </section>
@@ -290,7 +340,7 @@ export default function CoachingReport({
         <>
           {/* Expert breakdown */}
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Expert breakdown</h2>
+            <h2 className="text-lg font-semibold text-slate-900">What your coach noticed</h2>
             <div className="mt-4 grid gap-5 lg:grid-cols-3">
               <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-6">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
@@ -338,12 +388,17 @@ export default function CoachingReport({
 
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
-                  <ListOrdered className="h-4 w-4 text-blue-600" /> Structure &amp; clarity
+                  <ListOrdered className="h-4 w-4 text-blue-600" /> Clarity &amp; order
                 </p>
                 {(a.expertBreakdown?.structureAndClarity.length ?? 0) > 0 ? (
                   <ul className="mt-4 space-y-3">
                     {a.expertBreakdown!.structureAndClarity.map((s, i) => (
-                      <StructureItem key={i} item={s} scenario={session.scenario} />
+                      <StructureItem
+                        key={i}
+                        item={s}
+                        scenario={session.scenario}
+                        onHear={recording && quoteLines[i] >= 0 ? () => listenRef.current?.playLine(quoteLines[i]) : undefined}
+                      />
                     ))}
                   </ul>
                 ) : (
@@ -352,6 +407,22 @@ export default function CoachingReport({
               </div>
             </div>
           </section>
+
+          {/* Listen back, with a tappable transcript (only on the device that kept the recording) */}
+          {recording && (
+            <ListenBack
+              ref={listenRef}
+              sessionId={session.id}
+              recording={recording}
+              segments={segments}
+              transcript={a.transcript}
+              durationHint={a.metrics?.durationSeconds ?? 0}
+              fillers={fillerMarks}
+              notes={notesByLine}
+            >
+              {numbers}
+            </ListenBack>
+          )}
 
           {/* Coaching exercise */}
           {exercise && exercise.steps.length > 0 && (
@@ -422,32 +493,26 @@ export default function CoachingReport({
         </section>
       )}
 
-      {/* Details */}
+      {/* Details (when the recording isn't on this device, so there's no Listen back) */}
+      {!(isV4 && recording) && recording !== undefined && (
       <details className="group rounded-3xl border border-slate-200 bg-white shadow-sm">
         <summary className="flex cursor-pointer list-none items-center gap-2 p-6 text-base font-semibold text-slate-900">
           <FileText className="h-4 w-4 text-blue-600" /> Transcript and numbers
           <ChevronDown className="ml-auto h-5 w-5 text-slate-500 transition group-open:rotate-180" />
         </summary>
         <div className="space-y-4 border-t border-slate-100 p-6">
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-            {a.metrics?.durationSeconds ? <span>Length: {formatTime(a.metrics.durationSeconds)}</span> : null}
-            {!skip.has("pace") && a.metrics?.wpm ? (
-              <span>
-                Pace: {a.metrics.wpm} wpm
-                {profile ? ` (common here: ${profile.delivery.idealWpm[0]}–${profile.delivery.idealWpm[1]})` : ""}
-              </span>
-            ) : null}
-            {!skip.has("fillers") && (a.metrics?.fillerWordsDetected?.length ?? 0) > 0 && (
-              <span>
-                Filler words ({a.metrics.fillerWordCount}): {a.metrics.fillerWordsDetected.map((w) => `“${w}”`).join(", ")}
-              </span>
-            )}
-          </div>
+          {numbers}
           <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
             {a.transcript || "No transcript was generated. The recording may have been silent."}
           </p>
+          {segments.length > 0 && (
+            <p className="text-xs text-slate-500">
+              To play this practice back and tap through what you said, open it in the browser you recorded it in.
+            </p>
+          )}
         </div>
       </details>
+      )}
 
       {session.reflection && (
         <p className="text-center text-xs text-slate-500">

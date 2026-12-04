@@ -49,10 +49,10 @@ export default function DraftHelper({
         body: JSON.stringify({ draft, scenario, question, intent, preferences: prefs }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data || data.error) throw new Error(data?.error || `Something went wrong (${res.status}).`);
+      if (!res.ok || !data || data.error) throw new Error(data?.error || "Something went wrong on our end. Please try again.");
       setHelp(data as DraftHelp);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
