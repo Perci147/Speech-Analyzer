@@ -9,6 +9,7 @@ import type { AnalysisResult, Reflection, SpeakingIntent, SpeechSession } from "
 import * as local from "./storage";
 import { currentAccount } from "./account";
 import { checkMilestones } from "./milestones";
+import { clearRecordings, deleteRecording } from "./recordings";
 
 interface SessionRow {
   id: string;
@@ -102,6 +103,7 @@ export async function saveReflection(id: string, reflection: Reflection): Promis
 
 export async function deleteSession(id: string): Promise<void> {
   local.deleteSession(id);
+  await deleteRecording(id);
   const acct = await currentAccount();
   if (!acct) return;
   const { error } = await acct.supabase.from("practice_sessions").delete().eq("id", id);
@@ -110,6 +112,7 @@ export async function deleteSession(id: string): Promise<void> {
 
 /** Clears what the user is currently looking at: account sessions when signed in, else this device. */
 export async function clearSessions(): Promise<void> {
+  await clearRecordings();
   const acct = await currentAccount();
   if (!acct) {
     local.clearSessions();

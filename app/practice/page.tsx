@@ -30,6 +30,7 @@ import type { AnalysisResult, SpeakingIntent, SpeechSession } from "@/lib/types"
 import { usePreferences } from "@/lib/preferences-store";
 import { COME_ACROSS_OPTIONS, KEY_MESSAGE_MAX } from "@/lib/preferences";
 import { DEFAULT_SCENARIO, SCENARIOS, formatSecondsRange, getScenario } from "@/lib/scenarios";
+import { saveRecording } from "@/lib/recordings";
 import { saveSession } from "@/lib/sessions";
 import { MAX_AUDIO_BYTES, RECORDING_BITS_PER_SECOND, TOO_LARGE_TIP, formatMegabytes } from "@/lib/audio-limits";
 import { blobToBase64, pickMimeType } from "@/lib/audio-client";
@@ -321,6 +322,8 @@ export default function PracticeStudioPage() {
         analysis: data as AnalysisResult,
       };
       await saveSession(session);
+      // Kept only in this browser, for listening back (unless turned off in Preferences).
+      await saveRecording(session.id, audioBlob);
       router.push(`/results/${session.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");

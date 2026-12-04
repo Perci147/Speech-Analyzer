@@ -82,6 +82,13 @@ function checkReport(item, r, kind) {
     add(`vocal & pace notes <= ${prefs.feedbackAmount}`, (eb.vocalAndPace?.length ?? 0) <= prefs.feedbackAmount, `got ${eb.vocalAndPace?.length ?? 0}`);
     add(`structure & clarity items <= ${prefs.feedbackAmount}`, (eb.structureAndClarity?.length ?? 0) <= prefs.feedbackAmount, `got ${eb.structureAndClarity?.length ?? 0}`);
     add("one exercise with at least 2 steps", Boolean(ex.title) && (ex.steps?.length ?? 0) >= 2, `${ex.title} (${ex.steps?.length ?? 0} steps)`);
+    // Replay: the transcript comes in timed lines (the app re-times them from the recording itself).
+    const segs = r.transcriptSegments ?? [];
+    if ((r.transcript ?? "").trim()) {
+      add("transcript comes in lines for replay", segs.length > 0, `got ${segs.length} lines`);
+      const longest = Math.max(0, ...segs.map((s) => (s.text.match(/\S+/g) ?? []).length));
+      add("transcript lines are short (40 words or fewer)", longest <= 40, `longest ${longest} words`, "WARN");
+    }
 
     if (typeof item.expect?.dysfluency === "boolean") {
       add(`dysfluency detected = ${item.expect.dysfluency}`, Boolean(r.dysfluencyDetected) === item.expect.dysfluency);

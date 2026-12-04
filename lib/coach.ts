@@ -1,5 +1,5 @@
 import "server-only";
-import type { AnalysisResult, CoachingExercise, DrillCheck, SpeakingIntent, VoiceVersion } from "./types";
+import type { AnalysisResult, CoachingExercise, DrillCheck, SpeakingIntent, TranscriptSegment, VoiceVersion } from "./types";
 import { getScenario } from "./scenarios";
 import {
   COME_ACROSS_OPTIONS,
@@ -314,12 +314,12 @@ ${COACH_RULES}
   - "structureAndClarity": at most ${prefs.feedbackAmount} items. Each has a "suggestion" (what to simplify, cut, or reorder, and why). When it rewrites one of their phrases, also give "original" (their words, quoted exactly) and "revised" (the simpler, stronger version in their voice). Otherwise use "" for both.
 - "coachingExercise": ONE rapid drill for next time, with a short "title", a "kind" ("breathing", "tension-release", "phrasing", "vocal", or "structure"), a one-sentence "why" tied to this recording, 2-4 short "steps", and "seconds" (30-120). If dysfluency was detected, "kind" must be "breathing" or "tension-release".
 - "dysfluencyDetected": see the directive.
-- "transcript": verbatim. Keep filler words. Write involuntary repetitions with hyphens (for example "I-I-I") and mark blocks as [block] and noticeable pauses as [pause].
+- "transcriptSegments": everything they said, verbatim and in order, split into short segments of one sentence or natural phrase each (about 5-20 words). Each has "start" (when that segment begins, in seconds from the start of the recording, to one decimal place, for example 12.4) and "text" (the words). Keep filler words. Write involuntary repetitions with hyphens (for example "I-I-I") and mark blocks as [block] and noticeable pauses as [pause]. Together the segments cover everything said, with nothing left out or repeated.
 - "metrics": "durationSeconds" (integer), "wpm" (integer), "fillerWordCount" (exact integer, not counting involuntary repetitions), "fillerWordsDetected" (distinct lowercase fillers, [] if none).
 - "safety": see the rules above.
 Leave any field about a topic they asked you to skip as "" or [].
 
-If the audio has no speech, still return every field: explain kindly in "encouragingHook", use an empty transcript, a low score, and an exercise that helps them get started.
+If the audio has no speech, still return every field: explain kindly in "encouragingHook", use [] for "transcriptSegments", a low score, and an exercise that helps them get started.
 
 ### OUTPUT FORMAT (STRICT)
 Return ONLY one JSON object with exactly these keys. No markdown, no commentary. Strings are never null (use ""); arrays are never null (use []).
@@ -334,7 +334,7 @@ Return ONLY one JSON object with exactly these keys. No markdown, no commentary.
   },
   "coachingExercise": { "title": "", "kind": "breathing", "why": "", "steps": [""], "seconds": 60 },
   "dysfluencyDetected": false,
-  "transcript": "",
+  "transcriptSegments": [{ "start": 0.0, "text": "" }],
   "metrics": { "durationSeconds": 0, "wpm": 0, "fillerWordCount": 0, "fillerWordsDetected": [] },
   "safety": { "concern": false, "message": "" }
 }`.trim();
@@ -357,6 +357,40 @@ export function cleanQuote(text: string): string {
       .replace(/\b(\w{2,6})(?:-\1){2,}\b/gi, "$1"); // a word said 3+ times: "the-the-the" (keeps "so-so")
   } while (out !== prev);
   return out.replace(/\s{2,}/g, " ").trim();
+}
+
+/** Seconds from a number or a "m:ss" / "12.4s" string. NaN when it can't be read. */
+function parseSeconds(value: unknown): number {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return NaN;
+  const t = value.trim().replace(/s$/i, "");
+  const parts = t.split(":").map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return NaN;
+  return parts.reduce((total, n) => total * 60 + n, 0);
+}
+
+const MAX_SEGMENTS = 600;
+
+/**
+ * The timed transcript, cleaned up: no empty pieces, times that never go backwards,
+ * and nothing past the end of the recording.
+ */
+export function sanitizeSegments(value: unknown, durationSeconds: number): TranscriptSegment[] {
+  const list = Array.isArray(value) ? value.slice(0, MAX_SEGMENTS) : [];
+  const cap = durationSeconds > 0 ? durationSeconds + 5 : 60 * 60 * 3;
+  const out: TranscriptSegment[] = [];
+  let last = 0;
+  for (const item of list) {
+    const o = obj(item);
+    const text = str(o.text).replace(/\s+/g, " ").trim().slice(0, 1000);
+    if (!text) continue;
+    let start = parseSeconds(o.start);
+    if (!Number.isFinite(start) || start < last) start = last;
+    start = Math.round(Math.min(start, cap) * 10) / 10;
+    out.push({ start, text });
+    last = start;
+  }
+  return out;
 }
 
 /** Coerce the model's output into a complete version 4 report, so the UI never crashes. */
@@ -395,6 +429,9 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
 
   const safetyRaw = obj(raw.safety);
   const bottomLine = str(raw.bottomLine);
+  const durationSeconds = clampInt(metricsRaw.durationSeconds, 0, 60 * 60 * 3, 0);
+  const transcriptSegments = sanitizeSegments(raw.transcriptSegments, durationSeconds);
+  const transcript = transcriptSegments.length ? transcriptSegments.map((s) => s.text).join(" ") : str(raw.transcript);
 
   return {
     version: 4,
@@ -406,9 +443,10 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
     coachingExercise,
     dysfluencyDetected,
     safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
-    transcript: str(raw.transcript),
+    transcript,
+    transcriptSegments,
     metrics: {
-      durationSeconds: clampInt(metricsRaw.durationSeconds, 0, 60 * 60 * 3, 0),
+      durationSeconds,
       wpm: clampInt(metricsRaw.wpm, 0, 400, 0),
       fillerWordCount: clampInt(metricsRaw.fillerWordCount, 0, 10000, fillerWordsDetected.length),
       fillerWordsDetected,

@@ -13,6 +13,7 @@ import {
   WEEKLY_GOAL_OPTIONS,
   type CoachPreferences,
 } from "@/lib/preferences";
+import { clearRecordings, useKeepRecordings, useRecordingCount } from "@/lib/recordings";
 import { primeAudio, speak, stopSpeaking, useReadAloud, useSpeakStatus, useVoiceChoice } from "@/lib/speak";
 import { THEME_OPTIONS, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,9 @@ export default function SettingsPage() {
   const [voice, setVoice] = useVoiceChoice();
   const speech = useSpeakStatus();
   const sampleBusy = speech.text === VOICE_SAMPLE && speech.state !== "idle";
+  const [keepRecordings, setKeepRecordings] = useKeepRecordings();
+  const recordingCount = useRecordingCount();
+  const [confirmClear, setConfirmClear] = useState(false);
   const { user, configured } = useAuth();
   const { prefs: loadedPrefs, loaded } = usePreferences();
   const [prefs, setPrefs] = useState<CoachPreferences>(loadedPrefs);
@@ -324,6 +328,50 @@ export default function SettingsPage() {
           )}
           {sampleBusy ? "Stop" : "Play a sample"}
         </button>
+      </Section>
+
+      <Section
+        id="recordings"
+        title="Recordings"
+        hint="So you can listen back to a practice with a tappable transcript. Recordings stay in this browser only and are never uploaded for storage. The newest 50 are kept. Changes right away on this device."
+      >
+        <CheckRow label="Keep my recordings on this device so I can listen back" checked={keepRecordings} onChange={setKeepRecordings} />
+        <div className="mt-3 flex flex-wrap items-center gap-3 px-2 text-sm">
+          <span className="text-slate-600">
+            {recordingCount === null
+              ? "Checking this device…"
+              : recordingCount === 0
+                ? "No recordings kept on this device."
+                : `${recordingCount} recording${recordingCount === 1 ? "" : "s"} kept on this device.`}
+          </span>
+          {(recordingCount ?? 0) > 0 &&
+            (confirmClear ? (
+              <span className="flex items-center gap-2">
+                <span className="text-slate-700">Delete them all? Your coaching reports stay.</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await clearRecordings();
+                    setConfirmClear(false);
+                  }}
+                  className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+                >
+                  Delete all
+                </button>
+                <button type="button" onClick={() => setConfirmClear(false)} className="text-xs font-medium text-slate-600 hover:text-slate-900">
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-rose-700"
+              >
+                Delete all recordings
+              </button>
+            ))}
+        </div>
       </Section>
 
       <Section title="Appearance" hint="Changes right away on this device. You can also flip the Dark mode switch in the menu.">
