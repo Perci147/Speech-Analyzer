@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { DARK_QUERY, THEME_KEY } from "./theme-script";
 
-/** Light, dark, or follow the device. Saved per device, like most apps' appearance settings. */
+/** Light, dark, or follow the device. Saved per device, like most apps' appearance settings. Dark by default. */
 export type ThemeChoice = "system" | "light" | "dark";
 
 export const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
-  { value: "system", label: "Match my device" },
-  { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+  { value: "system", label: "Match my device" },
 ];
 
 const THEME_EVENT = "speech-analyzer:theme-change";
@@ -17,9 +17,9 @@ const THEME_EVENT = "speech-analyzer:theme-change";
 export function getThemeChoice(): ThemeChoice {
   try {
     const t = window.localStorage.getItem(THEME_KEY);
-    return t === "light" || t === "dark" ? t : "system";
+    return t === "light" || t === "system" ? t : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
@@ -30,8 +30,7 @@ function applyTheme(choice: ThemeChoice) {
 
 export function setThemeChoice(choice: ThemeChoice) {
   try {
-    if (choice === "system") window.localStorage.removeItem(THEME_KEY);
-    else window.localStorage.setItem(THEME_KEY, choice);
+    window.localStorage.setItem(THEME_KEY, choice);
   } catch {
     // Private mode or full storage: still switch for this visit.
   }
@@ -59,7 +58,7 @@ export function useIsDark(): boolean {
 
 /** The saved choice, kept in sync across components and with the device setting. */
 export function useThemeChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {
-  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const [choice, setChoice] = useState<ThemeChoice>("dark");
 
   useEffect(() => {
     const sync = () => setChoice(getThemeChoice());

@@ -26,6 +26,8 @@ export interface CoachPreferences {
   askReflection: boolean;
   /** Practice sessions to aim for each week (1-7), shown on the Progress page. */
   weeklyGoal: number;
+  /** Show milestones on the Progress page and a small note when one is earned. */
+  showMilestones: boolean;
 }
 
 export const WEEKLY_GOAL_OPTIONS = [1, 2, 3, 4, 5, 7] as const;
@@ -40,6 +42,7 @@ export const DEFAULT_PREFERENCES: CoachPreferences = {
   offerWarmUp: true,
   askReflection: true,
   weeklyGoal: 3,
+  showMilestones: true,
 };
 
 export const ABOUT_ME_MAX = 500;
@@ -106,6 +109,7 @@ export function sanitizePreferences(raw: unknown): CoachPreferences {
       typeof r.weeklyGoal === "number" && Number.isFinite(r.weeklyGoal)
         ? Math.min(7, Math.max(1, Math.round(r.weeklyGoal)))
         : d.weeklyGoal,
+    showMilestones: typeof r.showMilestones === "boolean" ? r.showMilestones : d.showMilestones,
   };
 }
 

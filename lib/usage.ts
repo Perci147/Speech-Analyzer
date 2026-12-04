@@ -53,6 +53,21 @@ export function drillCaller(caller: Caller): Caller {
   return { ...caller, key: `${caller.key}:drill`, limit: caller.limit * 3 };
 }
 
+/** Follow-up answers are short recordings, so they get their own counter with three times the allowance. */
+export function followUpCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:followup`, limit: caller.limit * 3 };
+}
+
+/** Topic Spins are about a minute long, so they get their own counter with three times the allowance. */
+export function spinCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:spin`, limit: caller.limit * 3 };
+}
+
+/** Questions read aloud are a few seconds each (up to three per follow-up, plus replays), so ten times the allowance. */
+export function voiceCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:voice`, limit: caller.limit * 10 };
+}
+
 /** Limits are only enforced when the Supabase secret key is configured. */
 export function usageLimitsEnabled(): boolean {
   return getSupabaseAdminClient() !== null;

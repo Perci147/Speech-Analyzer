@@ -218,6 +218,42 @@ export interface DrillCheck {
   safety: SafetyNote;
 }
 
+/** A follow-up question the listener asks after the practice (POST /api/follow-up, "ask"). */
+export interface FollowUpQuestion {
+  question: string;
+  /** One sentence on why a listener would ask this. */
+  why: string;
+}
+
+/** Quick feedback on a recorded answer to a follow-up (POST /api/follow-up, "answer"). */
+export interface FollowUpCheck {
+  /** They answered the question that was asked, early and directly enough to follow. */
+  answered: boolean;
+  /** What came through, pointing to a specific moment. */
+  heard: string;
+  /** One thing to try next time. */
+  tip: string;
+  /** Optional: a stronger opening line, in their own voice. */
+  tryOpening: string;
+  /** The next follow-up, or "" when the conversation is done. */
+  nextQuestion: string;
+  /** What they said. */
+  transcript: string;
+  noSpeech: boolean;
+  safety: SafetyNote;
+}
+
+/** Quick feedback on a Topic Spin (POST /api/topic-spin). */
+export interface SpinCheck {
+  heard: string;
+  tip: string;
+  /** Simple structure checklist: a clear point, an example or story, and a clear ending. */
+  structure: { point: boolean; example: boolean; ending: boolean };
+  transcript: string;
+  noSpeech: boolean;
+  safety: SafetyNote;
+}
+
 export interface Reflection {
   /** 1 = very hard ... 5 = great. */
   comfort: 1 | 2 | 3 | 4 | 5;

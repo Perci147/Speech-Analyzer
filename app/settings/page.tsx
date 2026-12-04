@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2, SlidersHorizontal } from "lucide-react";
+import { Check, Loader2, SlidersHorizontal, Square, Volume2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { savePreferences, usePreferences } from "@/lib/preferences-store";
 import {
@@ -13,8 +13,12 @@ import {
   WEEKLY_GOAL_OPTIONS,
   type CoachPreferences,
 } from "@/lib/preferences";
+import { primeAudio, speak, stopSpeaking, useReadAloud, useSpeakStatus, useVoiceChoice } from "@/lib/speak";
 import { THEME_OPTIONS, useThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { VOICE_OPTIONS } from "@/lib/voices";
+
+const VOICE_SAMPLE = "Thanks for walking me through that. What made you choose that approach?";
 
 function Section({ title, hint, id, children }: { title: string; hint?: string; id?: string; children: React.ReactNode }) {
   return (
@@ -88,6 +92,10 @@ function toggleIn<T>(list: T[], value: T, on: boolean): T[] {
 
 export default function SettingsPage() {
   const [theme, setTheme] = useThemeChoice();
+  const [readAloud, setReadAloud] = useReadAloud();
+  const [voice, setVoice] = useVoiceChoice();
+  const speech = useSpeakStatus();
+  const sampleBusy = speech.text === VOICE_SAMPLE && speech.state !== "idle";
   const { user, configured } = useAuth();
   const { prefs: loadedPrefs, loaded } = usePreferences();
   const [prefs, setPrefs] = useState<CoachPreferences>(loadedPrefs);
@@ -231,7 +239,7 @@ export default function SettingsPage() {
         </p>
       </Section>
 
-      <Section title="Practice routine">
+      <Section id="practice-routine" title="Practice routine">
         <div className="space-y-1">
           <CheckRow
             label="Offer a short calming exercise before I record"
@@ -242,6 +250,11 @@ export default function SettingsPage() {
             label='Ask "how did that feel?" after each practice'
             checked={prefs.askReflection}
             onChange={(on) => update("askReflection", on)}
+          />
+          <CheckRow
+            label="Show milestones on my Progress page, with a short note when I earn one"
+            checked={prefs.showMilestones}
+            onChange={(on) => update("showMilestones", on)}
           />
         </div>
       </Section>
@@ -273,6 +286,44 @@ export default function SettingsPage() {
             );
           })}
         </div>
+      </Section>
+
+      <Section
+        id="voice"
+        title="Follow-up voice"
+        hint="The voice that reads follow-up questions aloud. Changes right away on this device."
+      >
+        <CheckRow label="Read follow-up questions aloud" checked={readAloud} onChange={setReadAloud} />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Voice">
+          {VOICE_OPTIONS.map((o) => (
+            <RadioCard
+              key={o.value}
+              name="voice"
+              label={o.label}
+              description={o.description}
+              selected={voice === o.value}
+              onSelect={() => setVoice(o.value)}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (sampleBusy) return stopSpeaking();
+            primeAudio();
+            void speak(VOICE_SAMPLE, voice);
+          }}
+          className="mt-3 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+        >
+          {speech.text === VOICE_SAMPLE && speech.state === "loading" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : sampleBusy ? (
+            <Square className="h-4 w-4" />
+          ) : (
+            <Volume2 className="h-4 w-4" />
+          )}
+          {sampleBusy ? "Stop" : "Play a sample"}
+        </button>
       </Section>
 
       <Section title="Appearance" hint="Changes right away on this device. You can also flip the Dark mode switch in the menu.">

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Lightbulb, Mic, Play, Sparkles, Sunrise, TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronRight, Dices, Lightbulb, Mic, Play, Sparkles, Sunrise, TrendingUp } from "lucide-react";
 import WarmUp from "@/components/WarmUp";
 import { useAuth } from "@/components/AuthProvider";
 import { scenarioVisual } from "@/components/scenarioVisuals";
@@ -210,6 +210,25 @@ export default function CoachDashboard() {
           )}
         </section>
       )}
+
+      {/* Quick practice */}
+      <Link
+        href="/topic-spin"
+        className="group flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md sm:flex-row sm:items-center"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white" aria-hidden>
+          <Dices className="h-6 w-6" />
+        </span>
+        <span className="flex-1">
+          <span className="block font-semibold text-slate-900">Topic Spin</span>
+          <span className="mt-0.5 block text-sm text-slate-600">
+            Got two minutes? Spin for a surprise topic, think for a few seconds, then talk for one minute.
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 group-hover:text-blue-800">
+          Spin a topic <ArrowRight className="h-4 w-4" />
+        </span>
+      </Link>
 
       {/* Scenario library */}
       <section>

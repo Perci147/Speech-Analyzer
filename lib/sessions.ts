@@ -8,6 +8,7 @@
 import type { AnalysisResult, Reflection, SpeakingIntent, SpeechSession } from "./types";
 import * as local from "./storage";
 import { currentAccount } from "./account";
+import { checkMilestones } from "./milestones";
 
 interface SessionRow {
   id: string;
@@ -73,10 +74,14 @@ export async function saveSession(session: SpeechSession): Promise<"account" | "
   const acct = await currentAccount();
   if (acct) {
     const { error } = await acct.supabase.from("practice_sessions").insert(toRow(session));
-    if (!error) return "account";
+    if (!error) {
+      checkMilestones();
+      return "account";
+    }
     console.error("Saving to account failed, keeping on this device:", error.message);
   }
   local.saveSession(session);
+  checkMilestones();
   return "device";
 }
 
@@ -85,12 +90,14 @@ export async function saveReflection(id: string, reflection: Reflection): Promis
   const onDevice = local.getSession(id);
   if (onDevice) {
     local.saveSession({ ...onDevice, reflection });
+    checkMilestones();
     return;
   }
   const acct = await currentAccount();
   if (!acct) throw new Error("This session could not be found.");
   const { error } = await acct.supabase.from("practice_sessions").update({ reflection }).eq("id", id);
   if (error) throw new Error(`Could not save how it felt: ${error.message}`);
+  checkMilestones();
 }
 
 export async function deleteSession(id: string): Promise<void> {

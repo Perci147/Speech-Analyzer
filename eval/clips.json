@@ -287,5 +287,97 @@
         "noSpeech": true
       }
     }
+  ],
+  "followUps": [
+    {
+      "id": "followup-ask-interview",
+      "mode": "ask",
+      "scenario": "Job Interview",
+      "question": "Why do you want this role?",
+      "transcript": "So, um, I want this role because, uh, I've spent the last three years building customer facing products, and I really, like, love the part where you talk to users. At my last company, um, we had a churn problem. I, uh, I led a small team that interviewed forty customers, and we found that onboarding was, you know, way too long. We cut it from seven steps to three, and retention went up about twelve percent in one quarter. So, basically, I think that kind of, like, user obsessed approach is exactly what your team is looking for.",
+      "preferences": {},
+      "expect": {
+        "mentionsOneOf": [
+          "churn",
+          "onboarding",
+          "forty",
+          "40",
+          "customers",
+          "retention",
+          "users",
+          "team",
+          "steps",
+          "twelve",
+          "12"
+        ]
+      }
+    },
+    {
+      "id": "followup-answer-stutter",
+      "mode": "answer",
+      "sameAudioAs": "stutter-opted-out",
+      "scenario": "Job Interview",
+      "question": "Tell me about yourself.",
+      "transcript": "I have worked in customer support for four years. Customers trust me because I listen first and then fix the problem.",
+      "followUp": "What do you actually do when a customer is upset with you?",
+      "preferences": {
+        "aboutMe": "I stutter. Please don't focus on it.",
+        "skipTopics": [
+          "speechPatterns"
+        ]
+      },
+      "expect": {
+        "dysfluency": true,
+        "noSpeech": false,
+        "wantsNext": true
+      }
+    },
+    {
+      "id": "followup-answer-silent",
+      "mode": "answer",
+      "silenceSeconds": 3,
+      "scenario": "Job Interview",
+      "question": "Why do you want this role?",
+      "transcript": "So, um, I want this role because, uh, I've spent the last three years building customer facing products, and I really, like, love the part where you talk to users. At my last company, um, we had a churn problem. I, uh, I led a small team that interviewed forty customers, and we found that onboarding was, you know, way too long. We cut it from seven steps to three, and retention went up about twelve percent in one quarter. So, basically, I think that kind of, like, user obsessed approach is exactly what your team is looking for.",
+      "followUp": "What did you do yourself on that onboarding project?",
+      "preferences": {},
+      "expect": {
+        "noSpeech": true
+      }
+    }
+  ],
+  "spins": [
+    {
+      "id": "spin-fluent",
+      "sameAudioAs": "stutter-fluent-control",
+      "topic": "Explain what you do (or study) to a ten-year-old.",
+      "preferences": {},
+      "expect": {
+        "noSpeech": false
+      }
+    },
+    {
+      "id": "spin-stutter",
+      "sameAudioAs": "stutter-opted-out",
+      "topic": "Describe a skill you're building right now.",
+      "preferences": {
+        "skipTopics": [
+          "speechPatterns"
+        ]
+      },
+      "expect": {
+        "dysfluency": true,
+        "noSpeech": false
+      }
+    },
+    {
+      "id": "spin-silent",
+      "silenceSeconds": 3,
+      "topic": "What makes a good teacher?",
+      "preferences": {},
+      "expect": {
+        "noSpeech": true
+      }
+    }
   ]
 }
