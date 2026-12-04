@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogIn, LogOut, Mic, Sparkles, UserPlus } from "lucide-react";
+import { BookOpen, CalendarDays, LayoutDashboard, LogIn, LogOut, Mic, Moon, SlidersHorizontal, Sun, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { setThemeChoice, useIsDark } from "@/lib/theme";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/record", label: "Practice Now", icon: Sparkles },
+  { href: "/", label: "Coach", icon: LayoutDashboard },
+  { href: "/practice", label: "Practice Studio", short: "Practice", icon: Mic },
+  { href: "/history", label: "Progress", icon: CalendarDays },
+  { href: "/phrasebook", label: "Phrasebook", short: "Phrases", icon: BookOpen },
+  { href: "/settings", label: "Preferences", short: "Settings", icon: SlidersHorizontal },
 ];
 
 function useSignOut() {
@@ -21,6 +25,53 @@ function useSignOut() {
   };
 }
 
+/** Phones: a light/dark icon button in the top bar. Shows what you'll switch to. */
+function ThemeIconButton() {
+  const dark = useIsDark();
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <button
+      type="button"
+      onClick={() => setThemeChoice(dark ? "light" : "dark")}
+      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 md:hidden"
+      aria-label={label}
+      title={label}
+    >
+      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
+  );
+}
+
+/** Desktop: a labeled "Dark mode" on/off switch at the bottom of the sidebar. */
+function DarkModeSwitch() {
+  const dark = useIsDark();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      onClick={() => setThemeChoice(dark ? "light" : "dark")}
+      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+    >
+      <span className="flex items-center gap-2">
+        {dark ? <Moon className="h-4 w-4 text-blue-500" /> : <Sun className="h-4 w-4 text-amber-500" />}
+        Dark mode
+      </span>
+      <span
+        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", dark ? "bg-blue-600" : "bg-slate-300")}
+        aria-hidden
+      >
+        <span
+          className={cn(
+            "keep-light absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
+            dark ? "left-[18px]" : "left-0.5"
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
 /** Compact account control for the mobile top bar. */
 function MobileAccount() {
   const { configured, user, loading } = useAuth();
@@ -31,7 +82,7 @@ function MobileAccount() {
       <button
         type="button"
         onClick={handleSignOut}
-        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 md:hidden"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 md:hidden"
       >
         <LogOut className="h-3.5 w-3.5" /> Sign out
       </button>
@@ -40,7 +91,7 @@ function MobileAccount() {
   return (
     <Link
       href="/login"
-      className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:hidden"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:hidden"
     >
       <LogIn className="h-3.5 w-3.5" /> Sign in
     </Link>
@@ -109,43 +160,51 @@ export default function Sidebar() {
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
       <div className="flex items-center gap-3 px-5 py-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30">
           <Mic className="h-5 w-5" />
         </div>
         <div>
           <p className="text-base font-semibold leading-tight text-slate-900">Speech Analyzer</p>
-          <p className="text-xs text-slate-500">Public Speaking Coach</p>
+          <p className="text-xs text-slate-500">Your public speaking coach</p>
         </div>
-        <MobileAccount />
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeIconButton />
+          <MobileAccount />
+        </div>
       </div>
 
       <nav className="flex gap-1 px-3 pb-3 md:flex-col md:pb-0">
-        {links.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        {links.map(({ href, label, short, icon: Icon }) => {
+          const active =
+            href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/practice" && pathname.startsWith("/record"));
           return (
             <Link
               key={href}
               href={href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:flex-none",
+                // Phones: four equal icon-over-label tabs. Desktop: a vertical list.
+                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm",
                 active
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-sm shadow-blue-600/30"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
-              <Icon className="h-4 w-4" />
-              {label}
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate md:hidden">{short ?? label}</span>
+              <span className="hidden md:inline">{label}</span>
             </Link>
           );
         })}
       </nav>
 
       <div className="mt-auto hidden space-y-3 px-5 py-5 md:block">
+        <DarkModeSwitch />
         <DesktopAccount />
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
           <p className="font-medium text-slate-700">Tip</p>
           <p className="mt-1">
-            Record in a quiet room, 30 to 90 seconds, and speak as you would in the real moment.
+            Small, regular practice beats one big rehearsal. Even one minute out loud today counts.
           </p>
         </div>
       </div>

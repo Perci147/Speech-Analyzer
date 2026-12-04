@@ -1,7 +1,7 @@
 /**
  * Audio size limits.
  *
- * Audio is sent to /api/analyze as base64 inside JSON, which is ~4/3 the raw size.
+ * Audio is sent to /api/coach as base64 inside JSON, which is ~4/3 the raw size.
  * Vercel rejects function request bodies over 4.5 MB, so raw audio must stay under
  * ~3.3 MB. 3 MB leaves room for the JSON wrapper.
  */
@@ -12,6 +12,10 @@ export const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
  * (Browsers default to ~128 kbps, which would hit the cap after about 3 minutes.)
  */
 export const RECORDING_BITS_PER_SECOND = 32_000;
+
+/** Drill tries are capped at 90 seconds (about 360 KB at 32 kbps); this leaves plenty of headroom. */
+export const MAX_DRILL_SECONDS = 90;
+export const MAX_DRILL_BYTES = 1024 * 1024;
 
 export function formatMegabytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);

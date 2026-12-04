@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthCard title="Choose a new password" subtitle={user?.email ? `For ${user.email}` : undefined}>
       {done ? (
-        <Notice kind="success">Your password has been updated. Taking you to your dashboard…</Notice>
+        <Notice kind="success">Your password has been updated. Taking you to your coach…</Notice>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <PasswordField

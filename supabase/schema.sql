@@ -125,3 +125,90 @@ revoke execute on function public.get_analysis_usage(text) from public, anon, au
 grant execute on function public.consume_analysis_quota(text, integer) to service_role;
 grant execute on function public.refund_analysis_quota(text) to service_role;
 grant execute on function public.get_analysis_usage(text) to service_role;
+
+------------------------------------------------------------------------------
+-- 3. Goal-centered coaching (added in the human-centered coach update).
+--    Re-running this whole file upgrades an existing project safely.
+------------------------------------------------------------------------------
+
+-- What the speaker wanted to get across, and how the session felt to them.
+alter table public.practice_sessions add column if not exists intent jsonb;
+alter table public.practice_sessions add column if not exists reflection jsonb;
+
+-- Users may update ONLY the reflection on their OWN sessions; analyses stay as recorded.
+drop policy if exists "Users update own session reflection" on public.practice_sessions;
+create policy "Users update own session reflection" on public.practice_sessions
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke update on public.practice_sessions from authenticated;
+grant update (reflection) on public.practice_sessions to authenticated;
+
+-- Each person's coaching preferences (feedback style, topics to skip, and so on).
+create table if not exists public.user_preferences (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  preferences jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_preferences enable row level security;
+
+drop policy if exists "Users read own preferences" on public.user_preferences;
+create policy "Users read own preferences" on public.user_preferences
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add own preferences" on public.user_preferences;
+create policy "Users add own preferences" on public.user_preferences
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users update own preferences" on public.user_preferences;
+create policy "Users update own preferences" on public.user_preferences
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.user_preferences from anon;
+grant select, insert, update on public.user_preferences to authenticated;
+
+-- Phrasebook: phrasings the person saved to rehearse.
+create table if not exists public.saved_phrases (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  text text not null check (char_length(text) between 1 and 1000),
+  style text check (style is null or char_length(style) <= 60),
+  original text check (original is null or char_length(original) <= 1000),
+  scenario text check (scenario is null or char_length(scenario) <= 120)
+);
+
+create index if not exists saved_phrases_user_created_idx
+  on public.saved_phrases (user_id, created_at desc);
+
+alter table public.saved_phrases enable row level security;
+
+drop policy if exists "Users read own phrases" on public.saved_phrases;
+create policy "Users read own phrases" on public.saved_phrases
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add own phrases" on public.saved_phrases;
+create policy "Users add own phrases" on public.saved_phrases
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users delete own phrases" on public.saved_phrases;
+create policy "Users delete own phrases" on public.saved_phrases
+  for delete to authenticated using ((select auth.uid()) = user_id);
+
+revoke all on public.saved_phrases from anon;
+grant select, insert, delete on public.saved_phrases to authenticated;
+
+------------------------------------------------------------------------------
+-- 4. Server access. The server's secret key (service_role) bypasses row level
+--    security by design and is never sent to browsers. These grants make projects
+--    created without "Grant API access to new tables automatically" behave the
+--    same as ones created with it, for server-side checks and admin scripts.
+------------------------------------------------------------------------------
+grant select, insert, update, delete on public.practice_sessions to service_role;
+grant select, insert, update, delete on public.user_preferences to service_role;
+grant select, insert, update, delete on public.saved_phrases to service_role;
+grant select, insert, update, delete on public.analysis_usage to service_role;

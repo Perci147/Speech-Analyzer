@@ -30,7 +30,11 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     setNext(safeNextPath(params.get("next"), "/"));
     if (params.get("error") === "link") {
-      setError("That link is invalid or has expired. Sign in below, or request a new link.");
+      // Supabase usually confirms the email before redirecting here, even when the automatic
+      // sign-in fails (for example, the link was opened in a different browser).
+      setInfo(
+        "We couldn't sign you in from that link, but if you just confirmed your email, your account is ready. Sign in below. If you were resetting your password, request a new link."
+      );
     }
   }, []);
 
@@ -78,7 +82,7 @@ export default function LoginPage() {
             Create a free account
           </Link>
           <span className="mx-2 text-slate-300">·</span>
-          <Link href="/record" className="font-medium text-slate-600 hover:text-slate-900">
+          <Link href="/practice" className="font-medium text-slate-600 hover:text-slate-900">
             Practice as a guest
           </Link>
         </>

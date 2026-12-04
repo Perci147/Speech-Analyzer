@@ -43,6 +43,16 @@ export async function identifyCaller(req: Request): Promise<Caller> {
     : { user: null, key: `guest:${hashIp(clientIp(req))}`, limit: DAILY_LIMIT_GUEST, isGuest: true };
 }
 
+/** Drafting help is text-only and cheap, so it gets its own counter with five times the allowance. */
+export function draftCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:draft`, limit: caller.limit * 5 };
+}
+
+/** Drill checks are short recordings, so they get their own counter with three times the allowance. */
+export function drillCaller(caller: Caller): Caller {
+  return { ...caller, key: `${caller.key}:drill`, limit: caller.limit * 3 };
+}
+
 /** Limits are only enforced when the Supabase secret key is configured. */
 export function usageLimitsEnabled(): boolean {
   return getSupabaseAdminClient() !== null;

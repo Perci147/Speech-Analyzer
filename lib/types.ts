@@ -1,4 +1,6 @@
 // Scenario definitions and preloaded questions live in lib/scenarios.ts.
+// Coach preferences live in lib/preferences.ts.
+import type { CoachPreferences } from "./preferences";
 
 export interface ScenarioRecommendation {
   title: string;
@@ -28,7 +30,62 @@ export interface Improvement {
   exercise: string;
 }
 
+/** What the speaker wanted to get across, collected before recording. All optional. */
+export interface SpeakingIntent {
+  /** "What do you want them to understand?" */
+  keyMessage?: string;
+  /** "How do you want to come across?" e.g. ["Calm", "Warm"]. */
+  comeAcross?: string[];
+}
+
+// ---- Version 2 report: centered on the speaker's own goals and voice ----
+
+export interface MessageCheck {
+  /** What a listener would most likely take away, in 1-2 sentences. */
+  summary: string;
+  /** Points that came through clearly. */
+  landed: string[];
+  /** Points that were missing or hard to follow, each with a short reason. */
+  unclear: string[];
+}
+
+export interface Highlight {
+  /** A quote or specific moment from the recording. */
+  moment: string;
+  /** Why it worked. */
+  why: string;
+}
+
+export interface NextStep {
+  title: string;
+  /** Why this matters for what the speaker wants. */
+  why: string;
+  /** A concrete thing to try next time. */
+  tryThis: string;
+  /** Optional example line or drill. */
+  example: string;
+}
+
+export interface VoiceVersion {
+  /** e.g. "More direct", "Softer", "More relaxed". */
+  style: string;
+  text: string;
+}
+
+export interface YourVoice {
+  /** A sentence from the speaker's own transcript. */
+  original: string;
+  versions: VoiceVersion[];
+}
+
+export interface SafetyNote {
+  concern: boolean;
+  message: string;
+}
+
 export interface AnalysisResult {
+  /** 2 for goal-centered reports. Missing on older sessions. */
+  version?: number;
   overallScore: number;
   rating: string;
   transcript: string;
@@ -57,6 +114,115 @@ export interface AnalysisResult {
   strengths: string[];
   /** Scenario-specific delivery coaching. Missing on sessions saved before this feature. */
   scenarioDelivery?: ScenarioDelivery;
+
+  // Version 2 fields.
+  messageCheck?: MessageCheck;
+  /** How the speaker came across, compared with how they wanted to. */
+  cameAcross?: string;
+  highlights?: Highlight[];
+  nextSteps?: NextStep[];
+  yourVoice?: YourVoice[];
+  /** What this setting often expects, offered as information rather than rules. */
+  settingNotes?: { summary: string; notes: string[] };
+  /** Opt-in only: supportive notes on stuttering, articulation, or fast speech. */
+  speechPatterns?: string;
+  /** One sincere, specific closing sentence. */
+  encouragement?: string;
+  safety?: SafetyNote;
+
+  // Version 3 fields (positive coaching format).
+  encouragingHook?: string;
+  confidenceScore?: number;
+  superpowers?: string[];
+  coachingBreakdown?: CoachingBreakdown;
+  actionPlan?: ActionPlanItem[];
+
+  // Version 4 fields (executive coaching format).
+  /** One sentence: what the audience will actually remember. */
+  bottomLine?: string;
+  expertBreakdown?: ExpertBreakdown;
+  coachingExercise?: CoachingExercise;
+  /** A stutter, blocks, cluttering, or involuntary repetition was noticed. Never lowers the score. */
+  dysfluencyDetected?: boolean;
+}
+
+// ---- Version 3 report: the positive coaching format (strengths first, growth opportunities) ----
+
+export interface CoachingBreakdown {
+  toneAndEnergy: string;
+  pacingAndPauses: string;
+  fillersAndClarity: string;
+}
+
+export interface ActionPlanItem {
+  /** e.g. "Pauses", "Fillers", "Tone", "Clarity", "Structure". */
+  focusArea: string;
+  /** What the coach noticed in this recording. */
+  observation: string;
+  /** A specific, positive exercise to try next time. */
+  coachTip: string;
+}
+
+export interface CoachingReport {
+  encouragingHook: string;
+  /** 0-100. */
+  confidenceScore: number;
+  transcript: string;
+  /** Each is "Short title: one-sentence detail". */
+  superpowers: string[];
+  coachingBreakdown: CoachingBreakdown;
+  actionPlan: ActionPlanItem[];
+}
+
+// ---- Version 4 report: executive coaching format ----
+
+export interface StructureSuggestion {
+  /** What to simplify, cut, or reorder, and why. */
+  suggestion: string;
+  /** The speaker's own phrase, when the suggestion rewrites one. */
+  original?: string;
+  /** A simpler or stronger version of that phrase. */
+  revised?: string;
+}
+
+export interface ExpertBreakdown {
+  /** Specific things they did well (including resilience through blocks). */
+  strengths: string[];
+  /** Where to pause, breathe, or change volume or pace. */
+  vocalAndPace: string[];
+  /** Phrases to simplify or points to reorder. */
+  structureAndClarity: StructureSuggestion[];
+}
+
+export type ExerciseKind = "breathing" | "tension-release" | "phrasing" | "vocal" | "structure";
+
+export interface CoachingExercise {
+  title: string;
+  kind: ExerciseKind;
+  /** Why this drill helps this speaker right now. */
+  why: string;
+  steps: string[];
+  seconds: number;
+}
+
+/** Quick feedback on one recorded try at the report's drill (POST /api/drill-check). */
+export interface DrillCheck {
+  /** The drill's main goal came through on this try (not necessarily perfect). */
+  landed: boolean;
+  /** One specific thing that went well on this skill. */
+  heard: string;
+  /** One small tweak for the next try. */
+  nextTry: string;
+  /** No clear speech in the recording (silence or noise). */
+  noSpeech: boolean;
+  safety: SafetyNote;
+}
+
+export interface Reflection {
+  /** 1 = very hard ... 5 = great. */
+  comfort: 1 | 2 | 3 | 4 | 5;
+  note?: string;
+  at: string;
 }
 
 export interface SpeechSession {
@@ -64,7 +230,18 @@ export interface SpeechSession {
   createdAt: string; // ISO timestamp
   scenario: string;
   customQuestion?: string;
+  intent?: SpeakingIntent;
+  reflection?: Reflection;
   analysis: AnalysisResult;
+}
+
+export interface SavedPhrase {
+  id: string;
+  createdAt: string;
+  text: string;
+  style?: string;
+  original?: string;
+  scenario?: string;
 }
 
 export interface AnalyzeRequestBody {
@@ -72,4 +249,6 @@ export interface AnalyzeRequestBody {
   mimeType: string;
   scenario: string;
   customQuestion?: string;
+  intent?: SpeakingIntent;
+  preferences?: Partial<CoachPreferences>;
 }

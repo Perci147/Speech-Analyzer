@@ -28,15 +28,18 @@ import {
 import ScoreRing from "@/components/ScoreRing";
 import { deleteSession, getSession } from "@/lib/sessions";
 import { useAuth } from "@/components/AuthProvider";
+import ResultsV2 from "@/components/ResultsV2";
+import CoachingReport from "@/components/CoachingReport";
+import { usePreferences } from "@/lib/preferences-store";
 import type { SpeechSession } from "@/lib/types";
 import { formatSecondsRange, getScenario } from "@/lib/scenarios";
 import { cn, formatDate, formatTime, scoreBg, scoreColor } from "@/lib/utils";
 
 const SCORE_LABELS: Array<{ key: keyof SpeechSession["analysis"]["scores"]; label: string; icon: LucideIcon }> = [
   { key: "tone", label: "Tone", icon: Music2 },
-  { key: "cadence", label: "Cadence", icon: Activity },
+  { key: "cadence", label: "Pace & rhythm", icon: Activity },
   { key: "pauses", label: "Pauses", icon: PauseCircle },
-  { key: "clarityAndArticulation", label: "Clarity & Articulation", icon: Ear },
+  { key: "clarityAndArticulation", label: "Speaking clearly", icon: Ear },
   { key: "structureAndContent", label: "Structure & Content", icon: FileText },
 ];
 
@@ -109,7 +112,7 @@ function Benchmark({
     <div className="rounded-xl border border-slate-200 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-          <Icon className="h-4 w-4 text-slate-400" />
+          <Icon className="h-4 w-4 text-slate-500" />
           {label}
         </span>
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", status.tone)}>{status.label}</span>
@@ -124,6 +127,7 @@ export default function ResultsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { loading: authLoading, user } = useAuth();
+  const { prefs, loaded: prefsLoaded } = usePreferences();
   const [session, setSession] = useState<SpeechSession | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -170,13 +174,13 @@ export default function ResultsPage() {
             href="/"
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            Dashboard
+            Coach home
           </Link>
           <Link
-            href="/record"
+            href="/practice"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Practice Now
+            Start practicing
           </Link>
         </div>
       </div>
@@ -193,9 +197,12 @@ export default function ResultsPage() {
   const profile = getScenario(session.scenario);
   const scenarioDelivery = analysis.scenarioDelivery;
   const scenarioRecs = Array.isArray(scenarioDelivery?.recommendations) ? scenarioDelivery.recommendations : [];
-  const practiceAgainHref = `/record?${new URLSearchParams({
+  const practiceAgainHref = `/practice?${new URLSearchParams({
     ...(profile ? { scenario: profile.id } : {}),
     ...(session.customQuestion ? { question: session.customQuestion } : {}),
+    // Bring the same goals back so a retry doesn't mean retyping them.
+    ...(session.intent?.keyMessage ? { goal: session.intent.keyMessage } : {}),
+    ...(session.intent?.comeAcross?.length ? { feel: session.intent.comeAcross.join(",") } : {}),
   }).toString()}`;
 
   const handleDelete = async () => {
@@ -208,11 +215,28 @@ export default function ResultsPage() {
     }
   };
 
+  // Coaching reports (version 3) and goal-centered reports (version 2) have their own layouts;
+  // the oldest sessions keep the original one below.
+  if (analysis.version === 4 || analysis.version === 3 || analysis.version === 2) {
+    if (!prefsLoaded) {
+      return (
+        <div className="flex items-center justify-center py-32 text-slate-500">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your coaching…
+        </div>
+      );
+    }
+    return analysis.version === 4 || analysis.version === 3 ? (
+      <CoachingReport session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />
+    ) : (
+      <ResultsV2 session={session} prefs={prefs} practiceAgainHref={practiceAgainHref} onDelete={handleDelete} />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" /> Back to dashboard
+          <ArrowLeft className="h-4 w-4" /> Back to Coach home
         </Link>
         <div className="flex items-center gap-2">
           <Link
@@ -277,7 +301,7 @@ export default function ResultsPage() {
               <li key={key} className="rounded-xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                    <Icon className="h-4 w-4 text-slate-400" />
+                    <Icon className="h-4 w-4 text-slate-500" />
                     {label}
                   </span>
                   <span className={cn("text-sm font-semibold", scoreColor(pct))}>{value}/20</span>
@@ -437,13 +461,13 @@ export default function ResultsPage() {
         <Card title="Tone" icon={Music2}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.tone || "—"}</p>
         </Card>
-        <Card title="Cadence & rhythm" icon={Activity}>
+        <Card title="Pace & rhythm" icon={Activity}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.cadence || "—"}</p>
         </Card>
         <Card title="Pauses & breath control" icon={PauseCircle}>
           <p className="text-sm leading-relaxed text-slate-700">{detailed.pauses || "—"}</p>
         </Card>
-        <Card title="Articulation & fluency" icon={HeartHandshake}>
+        <Card title="Speaking clearly" icon={HeartHandshake}>
           <p className="text-sm leading-relaxed text-slate-700">
             {detailed.speechImpedimentsAndArticulation || "No significant impediments detected."}
           </p>

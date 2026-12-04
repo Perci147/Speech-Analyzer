@@ -22,6 +22,10 @@ export interface ScenarioDefinition {
   description: string;
   delivery: DeliveryProfile;
   questions: string[];
+  /** Three short steps the coach suggests before you start. */
+  gamePlan: string[];
+  /** Earlier names, so sessions saved under them still match. */
+  aliases?: string[];
 }
 
 export const SCENARIOS: ScenarioDefinition[] = [
@@ -29,6 +33,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "job-interview",
     name: "Job Interview",
     description: "Answer common interview questions with clear, confident, specific stories.",
+    gamePlan: ["Open with the situation in one sentence.","Spend most of your time on what you did.","Share the result, then pause."],
     delivery: {
       idealWpm: [130, 160],
       idealSeconds: [60, 120],
@@ -51,6 +56,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "sales-pitch",
     name: "Sales Pitch",
     description: "Pitch a product, handle objections, and ask for the next step.",
+    gamePlan: ["Name the customer's problem first.","Show how you solve it, with one real example.","Close with a clear, easy next step."],
     delivery: {
       idealWpm: [140, 170],
       idealSeconds: [60, 180],
@@ -72,13 +78,14 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "keynote-presentation",
     name: "Keynote Presentation",
     description: "Deliver an inspiring talk to a large audience with a memorable message.",
+    gamePlan: ["Hook them in the first 30 seconds.","Tell one story that carries your big idea.","End with a call to action, then a pause."],
     delivery: {
       idealWpm: [120, 150],
       idealSeconds: [120, 300],
-      tone: "Authoritative and inspiring, with wide pitch variation and emotional range.",
-      pacing: "Measured. Vary speed deliberately: faster for stories, slower for big ideas.",
+      tone: "Confident and inspiring. Let your voice rise and fall, and let your feelings show.",
+      pacing: "Unhurried. Go a little faster for stories and slower for big ideas.",
       pauses: "Use long, intentional pauses of 2 to 3 seconds after key ideas and before your call to action.",
-      structure: "A hook, one core idea supported by a story, then a memorable call to action.",
+      structure: "An opening that grabs attention, one big idea backed by a story, then tell people what you want them to do.",
     },
     questions: [
       "Open your keynote with a hook that grabs the audience in the first 30 seconds.",
@@ -93,11 +100,12 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "elevator-pitch",
     name: "Elevator Pitch / Networking",
     description: "Introduce yourself or your idea in under a minute and leave people wanting more.",
+    gamePlan: ["Say who you are and what you do.","Add one memorable detail.","Invite them to keep talking."],
     delivery: {
       idealWpm: [140, 160],
       idealSeconds: [30, 60],
-      tone: "Friendly, crisp, and memorable. Sound genuinely curious about the other person.",
-      pacing: "Brisk but clear. Every sentence should earn its place.",
+      tone: "Friendly, clear, and memorable. Sound genuinely curious about the other person.",
+      pacing: "Quick but clear. Keep only the sentences that really matter.",
       pauses: "Short pauses between who you are, what you do, and why it matters.",
       structure: "Who you are, the value you bring, one memorable detail, then an invitation to continue the conversation.",
     },
@@ -112,21 +120,23 @@ export const SCENARIOS: ScenarioDefinition[] = [
   },
   {
     id: "investor-pitch",
-    name: "Investor Pitch",
+    name: "Startup Pitch",
+    aliases: ["Investor Pitch"],
     description: "Make a credible, data-backed case for your company and your ask.",
+    gamePlan: ["Start with the problem and why now.","Prove it with real progress and numbers.","Finish with a confident, specific ask."],
     delivery: {
       idealWpm: [130, 150],
       idealSeconds: [120, 300],
       tone: "Confident and credible. Passionate about the mission, grounded in data.",
-      pacing: "Controlled. Slow down for metrics, market size, and the ask.",
+      pacing: "Steady. Slow down for numbers, market size, and what you're asking for.",
       pauses: "Pause after each key metric and after stating your ask. Silence signals confidence.",
-      structure: "Problem, solution, market, traction, business model, team, then the ask.",
+      structure: "Problem, solution, who will buy it, progress so far, how you make money, your team, then what you're asking for.",
     },
     questions: [
       "Give your two-minute investor pitch, from the problem to the ask.",
       "Why is now the right time for your company?",
       "How big is the market, and how will you capture it?",
-      "Walk us through your traction and key metrics.",
+      "Walk us through your progress so far and your key numbers.",
       "Why is your team the right one to win this market?",
       "An investor asks, \"What happens if a big competitor copies you?\" Respond.",
       "How will you use this funding, and what milestones will it reach?",
@@ -136,41 +146,65 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "team-meeting",
     name: "Team Meeting Update",
     description: "Give a clear, efficient update and make your asks obvious.",
+    gamePlan: ["Start with your main point.","Briefly share progress and anything in your way.","Make your ask clear, then pause for questions."],
     delivery: {
       idealWpm: [140, 160],
       idealSeconds: [60, 120],
       tone: "Clear, calm, and direct. Collaborative rather than defensive.",
       pacing: "Efficient. Respect people's time without rushing the important parts.",
       pauses: "Pause between agenda items and after any request so people can respond.",
-      structure: "Bottom line first, then progress, blockers, and next steps or asks.",
+      structure: "Main point first, then progress, anything in your way, and next steps or requests.",
     },
     questions: [
       "Give a weekly status update on your current project.",
       "Explain a delay to your team and propose a new timeline.",
       "Present a process change and explain why the team should adopt it.",
       "Summarize the results of a recent project in under two minutes.",
-      "Ask your team for help removing a blocker.",
+      "Ask your team for help with something that's holding you up.",
       "Kick off a new project and set expectations for the team.",
+    ],
+  },
+  {
+    id: "boardroom-presentation",
+    name: "Boardroom Presentation",
+    description: "Present to senior leaders: bottom line first, then the story behind it.",
+    gamePlan: ["Give your recommendation in the first sentence.", "Support it with two or three key facts.", "Name the decision you need, then stop."],
+    delivery: {
+      idealWpm: [125, 150],
+      idealSeconds: [60, 180],
+      tone: "Calm, confident, and brief. Senior leaders care more about clarity than polish.",
+      pacing: "Steady. Slow down for numbers and the decision you need.",
+      pauses: "Pause after your recommendation and after key numbers so they register.",
+      structure: "Recommendation first, then supporting facts, risks, and the decision you need.",
+    },
+    questions: [
+      "Present your quarterly results to the leadership team in two minutes.",
+      "Recommend a budget increase for your team and justify it.",
+      "Explain why a key project is behind schedule and what you need.",
+      "Pitch a big new project to the board.",
+      "Respond when a board member challenges your numbers.",
+      "Explain a serious risk and how you plan to reduce it.",
     ],
   },
   {
     id: "academic-presentation",
     name: "Class / Academic Presentation",
     description: "Present research or coursework clearly and handle tough questions.",
+    gamePlan: ["State your main argument up front.","Walk through your evidence, saying which part you're on.","Close with what it means."],
     delivery: {
       idealWpm: [120, 150],
       idealSeconds: [120, 300],
       tone: "Clear, curious, and credible. Show interest in your own topic.",
       pacing: "Moderate. Slow down for definitions, data, and complex ideas.",
       pauses: "Pause after definitions and before transitions so the audience can keep up.",
-      structure: "Thesis, evidence, analysis, then conclusion. Signpost each section out loud.",
+      structure: "Main argument, evidence, what it means, then your conclusion. Say out loud when you move to a new part.",
     },
     questions: [
       "Introduce your research topic and explain why it matters.",
       "Explain a complex concept from your field to classmates who are new to it.",
-      "Summarize your methodology and key findings.",
-      "Defend your thesis against a strong counterargument.",
-      "Present the conclusion and implications of your project.",
+      "Explain how you did your research and what you found.",
+      "Defend your main argument against a strong objection.",
+      "Present your conclusion and why it matters.",
       "Answer a professor's question about a limitation of your study.",
     ],
   },
@@ -178,6 +212,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "toast",
     name: "Wedding / Special Occasion Toast",
     description: "Give a heartfelt, well-timed toast or tribute.",
+    gamePlan: ["Introduce yourself and your connection.","Tell one warm, specific story.","Raise a glass with a sincere wish."],
     delivery: {
       idealWpm: [120, 140],
       idealSeconds: [120, 240],
@@ -199,13 +234,14 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: "difficult-conversation",
     name: "Difficult Conversation",
     description: "Handle feedback, disagreement, and bad news with calm and empathy.",
+    gamePlan: ["Kindly say why you want to talk.","Describe what happened and how it affected things.","Ask how they see it, then agree on next steps."],
     delivery: {
       idealWpm: [110, 140],
       idealSeconds: [60, 180],
       tone: "Calm, empathetic, and steady. Firm where needed, never defensive or sharp.",
       pacing: "Slower than usual. Rushing reads as nervousness or avoidance.",
       pauses: "Pause before sensitive points and leave room for the other person to respond.",
-      structure: "State your intent, describe the specific situation, explain the impact, invite their view, then agree on next steps.",
+      structure: "Say why you want to talk, describe what happened, explain how it affected things, ask how they see it, then agree on next steps.",
     },
     questions: [
       "Give constructive feedback to a teammate who keeps missing deadlines.",
@@ -220,12 +256,13 @@ export const SCENARIOS: ScenarioDefinition[] = [
   {
     id: "general-public-speaking",
     name: "General Public Speaking",
-    description: "Practice impromptu speaking on everyday topics with clear structure.",
+    description: "Practice speaking off the cuff about everyday topics, with a clear beginning, middle, and end.",
+    gamePlan: ["Make your point.","Give a reason and an example.","Restate your point to finish."],
     delivery: {
       idealWpm: [130, 160],
       idealSeconds: [60, 120],
       tone: "Engaging and natural, like talking to an interested friend.",
-      pacing: "Comfortable and conversational, with deliberate emphasis on your main point.",
+      pacing: "Comfortable and conversational. Slow down and stress your main point.",
       pauses: "Pause silently to think instead of filling the gap with \"um\" or \"so\".",
       structure: "PREP: Point, Reason, Example, then restate your Point.",
     },
@@ -246,7 +283,9 @@ export const DEFAULT_SCENARIO = SCENARIOS[0];
 export function getScenario(idOrName: string | undefined | null): ScenarioDefinition | undefined {
   if (!idOrName) return undefined;
   const key = idOrName.trim().toLowerCase();
-  return SCENARIOS.find((s) => s.id === key || s.name.toLowerCase() === key);
+  return SCENARIOS.find(
+    (s) => s.id === key || s.name.toLowerCase() === key || s.aliases?.some((a) => a.toLowerCase() === key)
+  );
 }
 
 export function formatSecondsRange([min, max]: [number, number]): string {
