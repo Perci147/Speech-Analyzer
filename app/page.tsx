@@ -59,7 +59,7 @@ function nextFocusOf(s: SpeechSession): { label: string; tip: string } | undefin
 }
 
 export default function CoachDashboard() {
-  const { user, loading: authLoading, configured } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { prefs } = usePreferences();
   const [sessions, setSessions] = useState<SpeechSession[] | null>(null);
   const [showWarmUp, setShowWarmUp] = useState(false);
@@ -212,11 +212,6 @@ export default function CoachDashboard() {
               Pick a situation below, speak for a minute, and your coach will start with what you did well.
             </p>
           </div>
-          {configured && !user && (
-            <Link href="/signup" className="text-sm font-medium text-blue-600 hover:text-blue-700">
-              Create a free account to save progress
-            </Link>
-          )}
         </section>
       )}
 
