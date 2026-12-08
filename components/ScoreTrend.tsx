@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { letterFor } from "@/lib/grades";
 import type { ScorePoint } from "@/lib/progress";
 
 const HEIGHT = 180;
@@ -114,7 +115,7 @@ export default function ScoreTrend({ points }: { points: ScorePoint[] }) {
         >
           <p className="font-semibold text-slate-900">
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: "rgb(var(--chart-accent))" }} />
-            Score {points[shown].score}
+            {letterFor(points[shown].score)} · {points[shown].score} out of 100
           </p>
           <p className="mt-0.5 truncate text-slate-600">{points[shown].scenario}</p>
           <p className="text-slate-500">{shortDate(points[shown].date)}</p>
@@ -122,12 +123,12 @@ export default function ScoreTrend({ points }: { points: ScorePoint[] }) {
       )}
 
       <table className="sr-only">
-        <caption>Scores by practice</caption>
+        <caption>Grades by practice</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
             <th scope="col">Practice</th>
-            <th scope="col">Score</th>
+            <th scope="col">Grade</th>
           </tr>
         </thead>
         <tbody>
@@ -135,7 +136,9 @@ export default function ScoreTrend({ points }: { points: ScorePoint[] }) {
             <tr key={p.id}>
               <td>{shortDate(p.date)}</td>
               <td>{p.scenario}</td>
-              <td>{p.score}</td>
+              <td>
+                {letterFor(p.score)} ({p.score} out of 100)
+              </td>
             </tr>
           ))}
         </tbody>

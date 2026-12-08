@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   const quota = await consumeAnalysis(caller);
   if (!quota.allowed) {
     return NextResponse.json(
-      { error: `You've used today's ${quota.limit} drafting helps. They reset ${resetsIn()}.`, code: "DRAFT_LIMIT" },
+      { error: `You've used all ${quota.limit} of today's requests for writing help. They reset ${resetsIn()}.`, code: "DRAFT_LIMIT" },
       { status: 429 }
     );
   }

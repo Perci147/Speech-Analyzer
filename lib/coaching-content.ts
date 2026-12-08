@@ -45,7 +45,7 @@ export const SPEAKING_TIPS: SpeakingTip[] = [
   },
   {
     title: "Make numbers land",
-    body: "Slow down slightly before a key number and pause after it. \"Retention went up... twelve percent\" sticks far better than a rushed figure.",
+    body: "Slow down slightly before a key number and pause after it. \"Sales went up... twelve percent\" sticks far better than a rushed figure.",
     tags: ["Speed", "Impact"],
   },
   {
