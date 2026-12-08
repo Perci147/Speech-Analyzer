@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2, SlidersHorizontal, Square, Volume2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, Loader2, LogIn, LogOut, SlidersHorizontal, Square, UserPlus, Volume2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { savePreferences, usePreferences } from "@/lib/preferences-store";
 import {
@@ -87,6 +89,69 @@ function CheckRow({ checked, onChange, label }: { checked: boolean; onChange: (v
   );
 }
 
+/** Sign up or sign in as a guest; see who you're signed in as and sign out otherwise. */
+function AccountSection() {
+  const { configured, user, loading, signOut } = useAuth();
+  const router = useRouter();
+  if (!configured) return null;
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push("/");
+    router.refresh();
+  };
+
+  return (
+    <Section
+      id="account"
+      title="Account"
+      hint={
+        user
+          ? "Your practices, phrases, and settings are saved to your account, so they're there on any device."
+          : "Create a free account to save your progress and keep your practices, phrases, and settings on any device."
+      }
+    >
+      {loading ? (
+        <div className="h-11 animate-pulse rounded-lg bg-slate-100" />
+      ) : user ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold uppercase text-white">
+            {(user.email ?? "?").charAt(0)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-slate-900" title={user.email ?? undefined}>
+              {user.email ?? "Your account"}
+            </p>
+            <p className="text-xs text-slate-500">Signed in</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/signup"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+          >
+            <UserPlus className="h-4 w-4" /> Create a free account
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <LogIn className="h-4 w-4" /> Sign in
+          </Link>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function toggleIn<T>(list: T[], value: T, on: boolean): T[] {
   return on ? Array.from(new Set([...list, value])) : list.filter((v) => v !== value);
 }
@@ -100,7 +165,6 @@ export default function SettingsPage() {
   const [keepRecordings, setKeepRecordings] = useKeepRecordings();
   const recordingCount = useRecordingCount();
   const [confirmClear, setConfirmClear] = useState(false);
-  const { user, configured } = useAuth();
   const { prefs: loadedPrefs, loaded } = usePreferences();
   const [prefs, setPrefs] = useState<CoachPreferences>(loadedPrefs);
   const [saving, setSaving] = useState(false);
@@ -148,9 +212,10 @@ export default function SettingsPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           The coach follows these every time you practice. There are no right answers here. Choose what helps you.
-          {configured && !user && " Sign in to keep them across devices."}
         </p>
       </header>
+
+      <AccountSection />
 
       <Section title="How much feedback" hint="Some people like a full picture. Others prefer to focus on one thing.">
         <div className="grid gap-3 sm:grid-cols-2">
