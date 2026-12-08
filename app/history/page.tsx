@@ -266,7 +266,7 @@ export default function HistoryPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <h2 id="trend-title" className="text-base font-semibold text-slate-900">
-                    Score over time
+                    Grades over time
                   </h2>
                   <p className="text-sm text-slate-600">
                     {prefs.showScores === "always" ? "Your" : "Your interview and pitch"} grades from your last {stats.points.length} practices.
@@ -277,7 +277,7 @@ export default function HistoryPage() {
                     {stats.change > 0
                       ? `Up ${stats.change} ${stats.change === 1 ? "point" : "points"} since you started`
                       : stats.change < 0
-                        ? `${Math.abs(stats.change)} ${stats.change === -1 ? "point" : "points"} lower lately. Scores move around, and that's normal`
+                        ? `${Math.abs(stats.change)} ${stats.change === -1 ? "point" : "points"} lower lately. Grades move around, and that's normal`
                         : "Steady since you started"}
                   </p>
                 )}

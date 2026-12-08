@@ -173,7 +173,9 @@ export default function ProgressCalendar({
               })}
               <div
                 className="flex items-center justify-center text-xs font-medium"
-                aria-label={started ? `Week of ${shortDay(weekStart)}: ${count} of ${weeklyGoal} practices${met ? ", goal met" : ""}` : undefined}
+                aria-label={started ? met
+                    ? `Week of ${shortDay(weekStart)}: ${count} ${count === 1 ? "practice" : "practices"}, goal of ${weeklyGoal} met`
+                    : `Week of ${shortDay(weekStart)}: ${count} of ${weeklyGoal} practices` : undefined}
               >
                 {!started ? null : met ? (
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" title="Weekly goal met">

@@ -555,7 +555,7 @@ function LegacyCoachingSections({ session }: { session: SpeechSession }) {
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
             <TrendingUp className="h-5 w-5 text-emerald-700" />
-            {plan.length === 1 ? "Your growth opportunity" : "Growth opportunities"}
+            {plan.length === 1 ? "One thing to work on" : "Things to work on"}
           </h2>
           <ol className="mt-5 space-y-4">
             {plan.map((item, i) => (

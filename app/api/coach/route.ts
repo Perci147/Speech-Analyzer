@@ -67,11 +67,11 @@ export async function POST(req: Request) {
     return NextResponse.json(
       caller.isGuest
         ? {
-            error: `You've used all ${quota.limit} free guest analyses for today. Create a free account to get ${DAILY_LIMIT_USER} a day, or come back tomorrow. Your recording is still here.`,
+            error: `You've used all ${quota.limit} free coached practices for guests today. Create a free account to get ${DAILY_LIMIT_USER} a day, or come back tomorrow. Your recording is still here.`,
             code: "GUEST_LIMIT",
           }
         : {
-            error: `You've used all ${quota.limit} analyses for today. Your limit resets ${resetsIn()}. Your recording is still here.`,
+            error: `You've used all ${quota.limit} coached practices for today. Your limit resets ${resetsIn()}. Your recording is still here.`,
             code: "USER_LIMIT",
           },
       { status: 429 }
