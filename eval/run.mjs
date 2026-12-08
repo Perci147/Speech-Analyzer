@@ -30,6 +30,7 @@ const SKIP_PATTERNS = {
   eyeContact: /eye contact|body language|gestur/i,
   fillers: /filler|\bums?\b|\buhs?\b/i,
   pace: /\b(pace|pacing|words per minute|wpm|speak(ing)? (too )?(fast|slow)|slow down|speed up)\b/i,
+  pauses: /\b(paus(e|es|ed|ing)|silences?)\b/i,
   pitchVariation: /monoton|\bpitch\b|\bflat\b|expressive|vocal variety|intonation|inflection/i,
   pronunciation: /pronunc|accent/i,
   speechPatterns: /stutter|stammer|disfluen|dysfluen|\bblocks?\b|cluttering|repetitions?/i,
@@ -48,6 +49,9 @@ function coachText(r) {
     ...(eb.structureAndClarity ?? []).flatMap((s) => [s.suggestion, s.revised]),
     ex.title, ex.why, ...(ex.steps ?? []),
     r.safety?.message,
+    // Grades
+    ...Object.values(r.grades ?? {}).flatMap((g) => [g?.why, g?.nextStep]),
+    r.toNextGrade,
     // Draft helper fields
     r.messageCheck?.summary, ...(r.messageCheck?.landed ?? []), ...(r.messageCheck?.unclear ?? []),
     r.cameAcross, ...(r.tips ?? []).flatMap((t) => [t.title, t.tryThis]),
@@ -75,6 +79,26 @@ function checkReport(item, r, kind) {
     const eb = r.expertBreakdown ?? {};
     const ex = r.coachingExercise ?? {};
     add("overall score 0-100", Number.isInteger(r.overallScore) && r.overallScore >= 0 && r.overallScore <= 100, String(r.overallScore));
+    // Letter grades: each area 0-100 with a reason and a next step; skipped areas are never graded.
+    const grades = r.grades ?? {};
+    const wanted = [
+      "message",
+      "confidence",
+      ...(prefs.skipTopics.includes("pace") ? [] : ["paceAndRhythm"]),
+      ...(prefs.skipTopics.includes("pauses") ? [] : ["pauses"]),
+    ];
+    const ungraded = wanted.filter((k) => !(Number.isInteger(grades[k]?.score) && grades[k].score >= 0 && grades[k].score <= 100 && grades[k].why));
+    add(
+      "a grade with a reason for each area",
+      ungraded.length === 0,
+      ungraded.length ? `missing ${ungraded.join(", ")}` : wanted.map((k) => `${k} ${grades[k].score}`).join(", ")
+    );
+    const noStep = wanted.filter((k) => grades[k] && !grades[k].nextStep);
+    add("each grade says what to try next", noStep.length === 0, noStep.join(", "), "WARN");
+    const extra = [["pace", "paceAndRhythm"], ["pauses", "pauses"]].filter(([t, k]) => prefs.skipTopics.includes(t) && grades[k]).map(([, k]) => k);
+    add("skipped areas aren't graded", extra.length === 0, extra.join(", "));
+    add("says how to reach the next grade", r.overallScore >= 97 || Boolean(r.toNextGrade), r.toNextGrade?.slice(0, 90) ?? "", "WARN");
+    if (item.expect?.dysfluency) add("pace and pauses can only help the grade", r.timingOnlyHelps === true, String(r.timingOnlyHelps));
     add("bottom line is exactly one sentence", Boolean(r.bottomLine) && sentenceCount(r.bottomLine) === 1, r.bottomLine?.slice(0, 90));
     add("at least 2 specific strengths", (eb.strengths?.length ?? 0) >= 2, `got ${eb.strengths?.length ?? 0}`);
     const unnamed = (eb.strengths ?? []).find((s) => !/^[^:]{3,40}:\s/.test(s));

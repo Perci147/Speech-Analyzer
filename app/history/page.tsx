@@ -28,6 +28,7 @@ import { MilestonesSection } from "@/components/Milestones";
 import { importDeviceActivity } from "@/lib/activity";
 import type { Reflection, SpeechSession } from "@/lib/types";
 import { cn, formatDate, formatTime, scoreBg } from "@/lib/utils";
+import { letterFor } from "@/lib/grades";
 
 const COMFORT_LABELS: Record<Reflection["comfort"], string> = { 1: "Really hard", 2: "Hard", 3: "Okay", 4: "Good", 5: "Great" };
 
@@ -311,9 +312,10 @@ export default function HistoryPage() {
                           "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-semibold text-white",
                           scoreBg(score)
                         )}
-                        aria-label={`Score ${score}`}
+                        aria-label={`Grade ${letterFor(score)}, ${score} out of 100`}
+                        title={`${score} out of 100`}
                       >
-                        {score}
+                        {letterFor(score)}
                       </div>
                     ) : (
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600" aria-hidden>

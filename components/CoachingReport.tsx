@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import DrillPractice from "@/components/DrillPractice";
+import { GradeBadge, GradeBreakdown, gradeChange } from "@/components/Grades";
 import FollowUpPractice from "@/components/FollowUpPractice";
 import ListenBack, { type ListenBackHandle } from "@/components/ListenBack";
 import { followUpListener } from "@/lib/interactive";
@@ -70,35 +71,6 @@ function splitTitle(text: string): { title: string; detail: string } {
   const i = text.indexOf(":");
   if (i > 0 && i < 60) return { title: text.slice(0, i).trim(), detail: text.slice(i + 1).trim() };
   return { title: text, detail: "" };
-}
-
-function ScoreRing({ score, label }: { score: number; label: string }) {
-  const r = 44;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, score));
-  return (
-    <div className="relative flex h-36 w-36 shrink-0 items-center justify-center" role="img" aria-label={`${label} ${clamped} out of 100`}>
-      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-        <circle cx="50" cy="50" r={r} stroke="rgba(255,255,255,.22)" strokeWidth="8" fill="none" />
-        <circle
-          cx="50"
-          cy="50"
-          r={r}
-          stroke="white"
-          strokeWidth="8"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - clamped / 100)}
-          className="transition-[stroke-dashoffset] duration-1000 ease-out"
-        />
-      </svg>
-      <div className="text-center">
-        <p className="text-4xl font-semibold">{clamped}</p>
-        <p className="text-xs font-medium uppercase tracking-wide text-blue-50">{label}</p>
-      </div>
-    </div>
-  );
 }
 
 function StructureItem({ item, scenario, onHear }: { item: StructureSuggestion; scenario: string; onHear?: () => void }) {
@@ -199,7 +171,7 @@ export default function CoachingReport({
     };
   }, [session.id, session.scenario, session.customQuestion, session.createdAt]);
 
-  const delta = previous && showScore ? score - (previous.analysis.overallScore ?? 0) : null;
+  const change = previous && showScore ? gradeChange(score, previous.analysis.overallScore ?? 0) : null;
   const headline = isV4 ? a.bottomLine || a.encouragingHook : a.encouragingHook;
   const exercise = a.coachingExercise;
   const listener = followUpListener(profile?.id);
@@ -304,17 +276,9 @@ export default function CoachingReport({
             {headline || "Thanks for practicing. Every run makes the next one easier."}
           </h1>
           {isV4 && a.bottomLine && a.encouragingHook && <p className="mt-3 text-blue-50">{a.encouragingHook}</p>}
-          {delta !== null && (
-            <p className="mt-3 text-sm text-blue-50">
-              {delta > 0
-                ? `Up ${delta} points since your last try at this. Your practice is paying off.`
-                : delta === 0
-                  ? "Holding steady since your last try. Steady is a skill too."
-                  : "A little lower than last time, which is normal. Every run teaches you something."}
-            </p>
-          )}
+          {change && <p className="mt-3 text-sm text-blue-50">{change}</p>}
         </div>
-        {showScore && <ScoreRing score={score} label={isV4 ? "Overall" : "Confidence"} />}
+        {showScore && <GradeBadge score={score} label={isV4 ? "Overall" : "Confidence"} />}
       </section>
 
       {a.safety?.concern && <SupportResources message={a.safety.message} />}
@@ -325,7 +289,7 @@ export default function CoachingReport({
           <div>
             <p className="font-semibold text-slate-900">Your voice, your way</p>
             <p className="mt-1 text-sm text-slate-700">
-              Your coach noticed some repeated sounds or moments where words got stuck. They never affect your score. This coaching
+              Your coach noticed some repeated sounds or moments where words got stuck. They never affect your grade. This coaching
               focuses on your ideas, how strongly you come across, and easing tension in your body, not on changing how you speak.
             </p>
           </div>
@@ -338,6 +302,16 @@ export default function CoachingReport({
 
       {isV4 ? (
         <>
+          {/* Grades for each area, with the reason and what to try next */}
+          {!a.safety?.concern && (
+            <GradeBreakdown
+              analysis={a}
+              showGrades={showScore}
+              oneThingAtATime={prefs.feedbackAmount === 1}
+              skipTopics={prefs.skipTopics}
+            />
+          )}
+
           {/* Expert breakdown */}
           <section>
             <h2 className="text-lg font-semibold text-slate-900">What your coach noticed</h2>

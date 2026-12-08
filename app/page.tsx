@@ -14,6 +14,7 @@ import { shouldShowScore } from "@/lib/preferences";
 import type { SpeechSession } from "@/lib/types";
 import { groupByDay, scoreChange, scoreSeries, sessionsInWeek, startOfWeek, weekStreak } from "@/lib/progress";
 import { cn, formatDate } from "@/lib/utils";
+import { letterFor } from "@/lib/grades";
 
 const PLACEHOLDER_DAY = new Date(2000, 0, 1);
 
@@ -184,8 +185,8 @@ export default function CoachDashboard() {
           <Tile label="Practice time" value={`${progress.minutes} min`} sub="Speaking out loud" />
           {progress.recentScore !== null ? (
             <Tile
-              label="Recent score"
-              value={String(progress.recentScore)}
+              label="Recent grade"
+              value={`${letterFor(progress.recentScore)} · ${progress.recentScore}`}
               sub={
                 progress.scoreGain !== null && progress.scoreGain > 0
                   ? `Up ${progress.scoreGain} points since you started`
@@ -287,7 +288,7 @@ export default function CoachDashboard() {
                     <Link href={`/results/${s.id}`} className="group flex items-center gap-4 py-3">
                       {showScore ? (
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-sm font-semibold text-blue-700">
-                          {s.analysis.overallScore ?? 0}
+                          {letterFor(s.analysis.overallScore ?? 0)}
                         </div>
                       ) : (
                         <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", tile)}>

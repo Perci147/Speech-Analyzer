@@ -1,6 +1,7 @@
 import "server-only";
 import type { AnalysisResult, CoachingExercise, DrillCheck, SpeakingIntent, TranscriptSegment, VoiceVersion } from "./types";
 import { getScenario } from "./scenarios";
+import { GRADE_AREAS, overallFrom, type GradeArea, type Grades } from "./grades";
 import {
   COME_ACROSS_OPTIONS,
   KEY_MESSAGE_MAX,
@@ -27,6 +28,7 @@ const SKIP_TOPIC_TEXT: Record<SkipTopic, string> = {
   fillers:
     "filler words (still transcribe and count them in metrics, but do not comment on them or suggest reducing them)",
   pace: "how fast or slow they speak",
+  pauses: "where or how long they pause, including long pauses to think",
   pitchVariation: "how much their tone or pitch varies (for example, whether it sounds flat or expressive)",
   pronunciation: "pronunciation or accent",
   speechPatterns: "stuttering, repetitions, blocks, or other speech patterns",
@@ -257,7 +259,7 @@ const DYSFLUENCY_DIRECTIVE = `
 ### SPECIAL DIRECTIVE: INVOLUNTARY DYSFLUENCY
 If you hear a stutter, blocks (sudden stops or silent pushes mid-word), cluttering, or involuntary repetition of sounds, syllables, or words (for example "I-I-I" or "t-t-trust"), immediately adopt a neurodivergent-affirming, deeply empathetic coaching stance:
 - Set "dysfluencyDetected" to true.
-- Do NOT lower the overall score for stutters, blocks, or repetitions in any way. Score the ideas, conviction, structure, and audience empathy exactly as you would for a fluent speaker saying the same words.
+- Do NOT lower any grade for stutters, blocks, or repetitions in any way. Grade the message and confidence exactly as you would for a fluent speaker saying the same words. For pace and pauses, follow the timing rules in HOW TO GRADE.
 - Do NOT advise them to stop stuttering, speak more fluently, "cut the filler", or reduce repetitions. Do not count involuntary repetitions as filler words.
 - DO focus on the strength of their ideas, their conviction, and tension-reduction techniques. Validate their voice. If they pushed through a block to land a strong point, praise that resilience and conviction specifically.
 - The coaching exercise MUST be a physical tension-release or diaphragmatic breathing exercise, not a phrasing drill.
@@ -274,6 +276,29 @@ Apply all five lenses. Use their techniques, but never name, quote, or attribute
 4. High-stakes empathy and messaging: Make the bottom line unavoidable. Think about what the audience needs to hear. Strip corporate jargon and unnecessary complex words, which also gives the speaker fewer words to navigate.
 5. State, energy, and conviction: Evaluate emotional weight and how much they sound like they believe it. For speech anxiety or dysfluency, focus on physiological state management: posture, grounding, and breathing to reduce physical tension.
 `.trim();
+
+/** How to grade each area. Areas the speaker asked to skip are left out (null). */
+function gradingBlock(prefs: CoachPreferences): string {
+  const skipPace = prefs.skipTopics.includes("pace");
+  const skipPauses = prefs.skipTopics.includes("pauses");
+  const skipPatterns = prefs.skipTopics.includes("speechPatterns");
+  return `
+### HOW TO GRADE
+Grade each area from 0 to 100 for this setting. 90+ means it truly works for listeners, 80s solid with one clear thing to improve, 70s getting there, below 70 the area needs real work. Be honest: a grade only helps if it's earned. Each graded area has "score", "why" (one sentence on what earned the grade, pointing to a real moment or short quote), and "nextStep" (one concrete thing to try next time to raise it, in plain words).
+- "message": Does the main point come through, in an order that's easy to follow? Compare what a listener would remember with what the speaker wanted them to understand.
+- "confidence": Do they sound like they mean it? Judge this from what they say and how they commit to it: owning their points, clear claims, a clear ask, not burying points in soft words like "I think" or "kind of" (call them "soft words", never "hedging"). Do NOT judge it from pitch variety, volume, a flat or expressive tone, an accent, or speech patterns.
+${skipPace ? '- "paceAndRhythm": null. They asked you not to comment on their speed, so do not grade it.' : `- "paceAndRhythm": Can a listener follow the speed, and do they slow down for the parts that matter instead of rushing through them? Use the typical pace for this setting as a guide, not a rule: a slower pace is fine if it's easy to follow.`}
+${skipPauses ? '- "pauses": null. They asked you not to comment on their pauses, so do not grade them.' : `- "pauses": Do they pause on purpose, after key points and before an ask, so ideas have room to land? Reward pauses that help the listener. A lack of planned pauses is the main thing to improve here, not the presence of pauses.`}
+
+Timing fairness (pace and pauses):
+- Never mark down a long pause to think or find words, a pause to breathe, or a slower pace that a listener can still follow. These are common for autistic people, people with ADHD, anxiety, aphasia, or a hearing difference, and people speaking a second language.
+- ${skipPatterns ? "If you hear a stutter, blocks, or repetitions, leave them out of pace and pauses entirely, and never mention them." : "If you hear a stutter, blocks, cluttering, or involuntary repetitions, leave the time they take out of pace and pauses entirely: grade only the stretches between them and the pauses they chose on purpose. Breathing calmly into a block counts as a good pause, never a bad one."}
+- If their "about me" mentions a disability or condition that affects speech, timing, or tone, grade only what's in their control, never the condition itself.
+- Never let an accent or dialect affect any grade.
+
+- "toNextGrade": one sentence, written to them: the single change most likely to raise their overall grade next time. Make it specific to this recording.
+`.trim();
+}
 
 const COACH_RULES = `
 ### ALWAYS
@@ -304,8 +329,10 @@ ${METHODOLOGY}
 
 ${COACH_RULES}
 
+${gradingBlock(prefs)}
+
 ### WHAT TO PRODUCE
-- "overallScore": 0-100, based on clarity, conviction, structure, and audience empathy, in this setting. Exempt stutters, blocks, repetitions, and accents from any penalty.
+- "grades" and "toNextGrade": see HOW TO GRADE.
 - "encouragingHook": one sincere, specific sentence about what they did well, written to them.
 - "bottomLine": exactly ONE sentence stating what the audience will actually remember from this, in plain words. If the main point would not land, say honestly what they would remember instead.
 - "expertBreakdown":
@@ -319,12 +346,18 @@ ${COACH_RULES}
 - "safety": see the rules above.
 Leave any field about a topic they asked you to skip as "" or [].
 
-If the audio has no speech, still return every field: explain kindly in "encouragingHook", use [] for "transcriptSegments", a low score, and an exercise that helps them get started.
+If the audio has no speech, still return every field: explain kindly in "encouragingHook", use [] for "transcriptSegments", low grades with a "nextStep" that helps them get started, and an exercise that helps them get started.
 
 ### OUTPUT FORMAT (STRICT)
 Return ONLY one JSON object with exactly these keys. No markdown, no commentary. Strings are never null (use ""); arrays are never null (use []).
 {
-  "overallScore": 0,
+  "grades": {
+    "message": { "score": 0, "why": "", "nextStep": "" },
+    "confidence": { "score": 0, "why": "", "nextStep": "" },
+    "paceAndRhythm": ${prefs.skipTopics.includes("pace") ? "null" : '{ "score": 0, "why": "", "nextStep": "" }'},
+    "pauses": ${prefs.skipTopics.includes("pauses") ? "null" : '{ "score": 0, "why": "", "nextStep": "" }'}
+  },
+  "toNextGrade": "",
   "encouragingHook": "",
   "bottomLine": "",
   "expertBreakdown": {
@@ -393,13 +426,36 @@ export function sanitizeSegments(value: unknown, durationSeconds: number): Trans
   return out;
 }
 
+/** Areas the speaker asked not to hear about are never graded, whatever the model returns. */
+const SKIPPED_AREAS: Partial<Record<GradeArea, CoachPreferences["skipTopics"][number]>> = {
+  paceAndRhythm: "pace",
+  pauses: "pauses",
+};
+
+function normalizeGrades(value: unknown, prefs: CoachPreferences): Grades {
+  const raw = obj(value);
+  const grades: Grades = {};
+  for (const { id } of GRADE_AREAS) {
+    const skipTopic = SKIPPED_AREAS[id];
+    if (skipTopic && prefs.skipTopics.includes(skipTopic)) continue;
+    const g = obj(raw[id]);
+    const score = clampInt(g.score, 0, 100, NaN);
+    if (!Number.isFinite(score)) continue;
+    grades[id] = { score, why: str(g.why), nextStep: str(g.nextStep) };
+  }
+  return grades;
+}
+
 /** Coerce the model's output into a complete version 4 report, so the UI never crashes. */
 export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): AnalysisResult {
   const raw = obj(rawInput);
-  const overallScore = clampInt(raw.overallScore ?? raw.confidenceScore, 0, 100, 0);
   const metricsRaw = obj(raw.metrics);
   const fillerWordsDetected = Array.from(new Set(strArray(metricsRaw.fillerWordsDetected, 30).map((w) => w.toLowerCase())));
   const dysfluencyDetected = raw.dysfluencyDetected === true;
+  // Fairness: when how someone speaks affects their timing, pace and pauses can only help.
+  const timingOnlyHelps = dysfluencyDetected || prefs.speechPatternHelp.length > 0;
+  const grades = normalizeGrades(raw.grades, prefs);
+  const overallScore = overallFrom(grades, timingOnlyHelps) ?? clampInt(raw.overallScore ?? raw.confidenceScore, 0, 100, 0);
 
   const eb = obj(raw.expertBreakdown);
   const strengths = strArray(eb.strengths, 4);
@@ -445,6 +501,9 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
     safety: { concern: safetyRaw.concern === true, message: safetyRaw.concern === true ? str(safetyRaw.message) : "" },
     transcript,
     transcriptSegments,
+    grades,
+    toNextGrade: str(raw.toNextGrade),
+    timingOnlyHelps,
     metrics: {
       durationSeconds,
       wpm: clampInt(metricsRaw.wpm, 0, 400, 0),
@@ -453,7 +512,13 @@ export function normalizeCoaching(rawInput: unknown, prefs: CoachPreferences): A
     },
     // Older fields, filled so the dashboard, history, and comparisons keep working.
     confidenceScore: overallScore,
-    scores: { tone: 0, cadence: 0, pauses: 0, clarityAndArticulation: 0, structureAndContent: 0 },
+    scores: {
+      tone: 0,
+      cadence: grades.paceAndRhythm?.score ?? 0,
+      pauses: grades.pauses?.score ?? 0,
+      clarityAndArticulation: 0,
+      structureAndContent: grades.message?.score ?? 0,
+    },
     detailedAnalysis: {
       tone: "",
       cadence: vocalAndPace.join(" "),
