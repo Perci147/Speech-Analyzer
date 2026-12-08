@@ -186,7 +186,7 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      <Section title="Scores" hint="A number can be motivating or stressful. Your progress is always tracked against your own earlier tries.">
+      <Section title="Grades" hint="A letter grade (A+ to D) for your message, confidence, pace, and pauses. Grades can be motivating or stressful. Your progress is always tracked against your own earlier tries.">
         <div className="grid gap-3 sm:grid-cols-3">
           {SCORE_OPTIONS.map((o) => (
             <RadioCard
@@ -201,7 +201,7 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      <Section title="Topics to skip" hint="The coach won't comment on anything you check here.">
+      <Section title="Topics to skip" hint="The coach won't comment on or grade anything you check here.">
         <div className="grid gap-1 sm:grid-cols-2">
           {SKIP_TOPIC_OPTIONS.map((o) => (
             <CheckRow

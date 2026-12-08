@@ -5,14 +5,14 @@
 
 export type FeedbackStyle = "gentle" | "balanced" | "direct";
 export type ScoreVisibility = "professional" | "always" | "never";
-export type SkipTopic = "eyeContact" | "fillers" | "pace" | "pitchVariation" | "pronunciation" | "speechPatterns";
+export type SkipTopic = "eyeContact" | "fillers" | "pace" | "pauses" | "pitchVariation" | "pronunciation" | "speechPatterns";
 export type SpeechPatternHelp = "stuttering" | "articulation" | "fastSpeech";
 
 export interface CoachPreferences {
   /** How many "try next" suggestions per session. */
   feedbackAmount: 1 | 3;
   feedbackStyle: FeedbackStyle;
-  /** When to show the 0-100 score. "professional" = interviews and pitches only. */
+  /** When to show grades and scores. "professional" = interviews and pitches only. */
   showScores: ScoreVisibility;
   /** Topics the coach should not comment on. */
   skipTopics: SkipTopic[];
@@ -54,15 +54,16 @@ export const FEEDBACK_STYLE_OPTIONS: { value: FeedbackStyle; label: string; desc
 ];
 
 export const SCORE_OPTIONS: { value: ScoreVisibility; label: string; description: string }[] = [
-  { value: "professional", label: "Interviews and pitches only", description: "Scores can help when there's a clear standard." },
-  { value: "always", label: "Always", description: "Show a score after every practice." },
-  { value: "never", label: "Never", description: "Focus on your goals, not a number." },
+  { value: "professional", label: "Interviews and pitches only", description: "Grades can help when there's a clear standard." },
+  { value: "always", label: "Always", description: "Show a grade after every practice." },
+  { value: "never", label: "Never", description: "Focus on your goals, not a grade. You still get the advice." },
 ];
 
 export const SKIP_TOPIC_OPTIONS: { value: SkipTopic; label: string }[] = [
   { value: "eyeContact", label: "Eye contact and body language" },
   { value: "fillers", label: "Filler words like \"um\" and \"like\"" },
   { value: "pace", label: "How fast or slow I speak" },
+  { value: "pauses", label: "My pauses, including long pauses to think" },
   { value: "pitchVariation", label: "How much my tone or pitch varies" },
   { value: "pronunciation", label: "Pronunciation and accent" },
   { value: "speechPatterns", label: "Stuttering and other speech patterns" },
@@ -74,7 +75,7 @@ export const SPEECH_PATTERN_OPTIONS: { value: SpeechPatternHelp; label: string }
   { value: "fastSpeech", label: "Speaking very fast or words running together" },
 ];
 
-/** Interviews and pitches, where a score reflects a fairly shared standard. */
+/** Interviews and pitches, where a grade reflects a fairly shared standard. */
 export const PROFESSIONAL_SCENARIO_IDS = ["job-interview", "sales-pitch", "elevator-pitch", "investor-pitch", "boardroom-presentation"];
 
 export function shouldShowScore(prefs: CoachPreferences, scenarioId: string | undefined): boolean {

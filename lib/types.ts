@@ -1,6 +1,7 @@
 // Scenario definitions and preloaded questions live in lib/scenarios.ts.
 // Coach preferences live in lib/preferences.ts.
 import type { CoachPreferences } from "./preferences";
+import type { Grades } from "./grades";
 
 export interface ScenarioRecommendation {
   title: string;
@@ -153,6 +154,12 @@ export interface AnalysisResult {
   dysfluencyDetected?: boolean;
   /** The transcript in timed pieces, for replay. Missing on sessions saved before replay. */
   transcriptSegments?: TranscriptSegment[];
+  /** A grade for each area (message, confidence, pace and rhythm, pauses). Missing on older sessions. */
+  grades?: Grades;
+  /** One sentence: the change most likely to raise the overall grade next time. */
+  toNextGrade?: string;
+  /** Pace and pauses could only raise the overall grade (how someone speaks affects their timing). */
+  timingOnlyHelps?: boolean;
 }
 
 // ---- Version 3 report: the positive coaching format (strengths first, growth opportunities) ----

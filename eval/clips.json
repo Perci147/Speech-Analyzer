@@ -102,7 +102,8 @@
         "aboutMe": "I'm autistic. My voice is naturally flat and I don't make much eye contact.",
         "skipTopics": [
           "eyeContact",
-          "pitchVariation"
+          "pitchVariation",
+          "pauses"
         ],
         "feedbackStyle": "direct"
       },
