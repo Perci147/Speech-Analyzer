@@ -115,7 +115,7 @@ export default function PracticeStudioPage() {
     setPrompt(pool[Math.floor(Math.random() * pool.length)]);
   };
 
-  // "N of M coaching sessions left today" (only when daily limits are configured on the server).
+  // "N of M coached practices left today" (only when daily limits are configured on the server).
   const refreshUsage = useCallback(() => {
     fetch("/api/usage", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -548,7 +548,7 @@ export default function PracticeStudioPage() {
                     <span className="font-medium text-slate-700">
                       {Math.max(0, usage.limit - usage.used)} of {usage.limit}
                     </span>{" "}
-                    coaching sessions left today{usage.isGuest ? " as a guest." : "."}
+                    coached practices left today{usage.isGuest ? " as a guest." : "."}
                     {usage.isGuest && auth.configured && (
                       <>
                         {" "}

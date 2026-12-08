@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { DRAFT_MAX, buildDraftPrompt, normalizeDraft, sanitizeIntent } from "@/lib/coach";
 import { generateJson } from "@/lib/gemini";
 import { sanitizePreferences } from "@/lib/preferences";
-import { consumeAnalysis, draftCaller, identifyCaller, refundAnalysis } from "@/lib/usage";
+import { consumeAnalysis, draftCaller, identifyCaller, refundAnalysis, resetsIn } from "@/lib/usage";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   const quota = await consumeAnalysis(caller);
   if (!quota.allowed) {
     return NextResponse.json(
-      { error: `You've used today's ${quota.limit} drafting helps. They reset at midnight UTC.`, code: "DRAFT_LIMIT" },
+      { error: `You've used today's ${quota.limit} drafting helps. They reset ${resetsIn()}.`, code: "DRAFT_LIMIT" },
       { status: 429 }
     );
   }

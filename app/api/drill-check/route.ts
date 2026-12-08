@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { buildDrillCheckPrompt, normalizeDrillCheck, sanitizeDrill, sanitizeIntent } from "@/lib/coach";
 import { generateJson } from "@/lib/gemini";
 import { sanitizePreferences } from "@/lib/preferences";
-import { consumeAnalysis, drillCaller, identifyCaller, refundAnalysis } from "@/lib/usage";
+import { consumeAnalysis, drillCaller, identifyCaller, refundAnalysis, resetsIn } from "@/lib/usage";
 import { MAX_DRILL_BYTES, base64DecodedBytes, formatMegabytes } from "@/lib/audio-limits";
 
 export const runtime = "nodejs";
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
   if (!quota.allowed) {
     return NextResponse.json(
       {
-        error: `You've used today's ${quota.limit} drill checks. They reset at midnight UTC. You can still do the drill with the timer.`,
+        error: `You've used today's ${quota.limit} drill checks. They reset ${resetsIn()}. You can still do the drill with the timer.`,
         code: "DRILL_LIMIT",
       },
       { status: 429 }

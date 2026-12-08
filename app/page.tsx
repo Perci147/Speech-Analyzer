@@ -117,7 +117,7 @@ export default function CoachDashboard() {
             {name ? `, ${name}` : ""}.
           </h1>
           <p className="mt-1 text-slate-500">
-            {sessions && sessions.length > 0 ? "Every bit of practice counts. Ready for today's?" : "Your personal public speaking coach is ready when you are."}
+            {sessions && sessions.length > 0 ? "Every bit of practice counts. Ready to practice today?" : "Your personal public speaking coach is ready when you are."}
           </p>
         </div>
         <Link
@@ -132,7 +132,10 @@ export default function CoachDashboard() {
       <section className="grid gap-5 lg:grid-cols-5">
         <div className="keep-light rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-600/20 lg:col-span-3">
           <p className="flex items-center gap-2 text-sm font-medium text-blue-50">
-            <Sunrise className="h-4 w-4" /> Today&apos;s warm-up<span className={hideUntilDated}> · {warmUp.seconds} seconds</span>
+            <Sunrise className="h-4 w-4" />
+            <span>
+              Today&apos;s warm-up<span className={hideUntilDated}> · {warmUp.seconds} seconds</span>
+            </span>
           </p>
           <h2 className={`mt-3 text-2xl font-semibold${hideUntilDated}`}>{warmUp.title}</h2>
           <p className={`mt-2 max-w-md text-blue-50${hideUntilDated}`}>{warmUp.summary}</p>
@@ -189,14 +192,14 @@ export default function CoachDashboard() {
               value={`${letterFor(progress.recentScore)} · ${progress.recentScore}`}
               sub={
                 progress.scoreGain !== null && progress.scoreGain > 0
-                  ? `Up ${progress.scoreGain} points since you started`
+                  ? `Up ${progress.scoreGain} ${progress.scoreGain === 1 ? "point" : "points"} since you started`
                   : "Average of your last few practices"
               }
               good={progress.scoreGain !== null && progress.scoreGain > 0}
               href="/history"
             />
           ) : (
-            <Tile label="Sessions" value={String(sessions.length)} sub="All time" />
+            <Tile label="Practices" value={String(sessions.length)} sub="All time" />
           )}
           <Tile label="Superpower" value={progress.superpower ?? "Keep practicing"} sub="From your coaching" small />
         </section>
@@ -271,7 +274,7 @@ export default function CoachDashboard() {
       {/* Recent practice + next focus */}
       {sessions && sessions.length > 0 && (
         <section className="grid gap-5 lg:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-slate-900">Recent practice</h2>
               <Link href="/history" className="text-sm font-medium text-blue-600 hover:text-blue-700">
@@ -280,7 +283,7 @@ export default function CoachDashboard() {
             </div>
             <ul className="mt-4 divide-y divide-slate-100">
               {sessions.slice(0, 3).map((s) => {
-                const showScore = shouldShowScore(prefs, getScenario(s.scenario)?.id);
+                const showScore = shouldShowScore(prefs, getScenario(s.scenario)?.id) && !s.analysis.safety?.concern;
                 const power = superpowerOf(s);
                 const { icon: Icon, tile } = scenarioVisual(getScenario(s.scenario)?.id);
                 return (

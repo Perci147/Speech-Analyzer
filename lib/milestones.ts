@@ -109,11 +109,11 @@ export function computeMilestones({ sessions, activity, phrases, weeklyGoal }: I
 
   return [
     countMilestone({ id: "first-practice", title: "First practice", description: "You recorded your first practice.", icon: "mic", series: "practices" }, sessionDates, 1),
-    countMilestone({ id: "practices-5", title: "5 practices", description: "Five practice sessions done.", icon: "stack", series: "practices" }, sessionDates, 5),
-    countMilestone({ id: "practices-10", title: "10 practices", description: "Ten practice sessions done.", icon: "stack", series: "practices" }, sessionDates, 10),
-    countMilestone({ id: "practices-25", title: "25 practices", description: "Twenty-five practice sessions done.", icon: "stack", series: "practices" }, sessionDates, 25),
-    countMilestone({ id: "practices-50", title: "50 practices", description: "Fifty practice sessions done.", icon: "stack", series: "practices" }, sessionDates, 50),
-    countMilestone({ id: "explorer", title: "Explorer", description: "You practiced 3 different kinds of moments.", icon: "compass" }, newScenarioDates, 3),
+    countMilestone({ id: "practices-5", title: "5 practices", description: "You've done five practices.", icon: "stack", series: "practices" }, sessionDates, 5),
+    countMilestone({ id: "practices-10", title: "10 practices", description: "You've done ten practices.", icon: "stack", series: "practices" }, sessionDates, 10),
+    countMilestone({ id: "practices-25", title: "25 practices", description: "You've done twenty-five practices.", icon: "stack", series: "practices" }, sessionDates, 25),
+    countMilestone({ id: "practices-50", title: "50 practices", description: "You've done fifty practices.", icon: "stack", series: "practices" }, sessionDates, 50),
+    countMilestone({ id: "explorer", title: "Explorer", description: "You practiced 3 different situations.", icon: "compass" }, newScenarioDates, 3),
     countMilestone({ id: "drill-out-loud", title: "Said the drill out loud", description: "You recorded a try at a coaching drill.", icon: "dumbbell" }, drills, 1),
     countMilestone({ id: "follow-up-1", title: "Handled a follow-up", description: "You answered a follow-up question.", icon: "chat", series: "follow-ups" }, followUps, 1),
     countMilestone({ id: "follow-up-10", title: "10 follow-ups", description: "You answered ten follow-up questions.", icon: "chat", series: "follow-ups" }, followUps, 10),

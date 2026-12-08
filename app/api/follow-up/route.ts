@@ -13,7 +13,7 @@ import { MAX_FOLLOW_UPS, followUpListener } from "@/lib/interactive";
 import { sanitizePreferences } from "@/lib/preferences";
 import { getScenario } from "@/lib/scenarios";
 import { readShortAudio } from "@/lib/short-audio";
-import { consumeAnalysis, draftCaller, followUpCaller, identifyCaller, refundAnalysis } from "@/lib/usage";
+import { consumeAnalysis, draftCaller, followUpCaller, identifyCaller, refundAnalysis, resetsIn } from "@/lib/usage";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     const quota = await consumeAnalysis(caller);
     if (!quota.allowed) {
       return NextResponse.json(
-        { error: `You've reached today's limit for follow-up questions. It resets at midnight UTC.`, code: "FOLLOW_UP_LIMIT" },
+        { error: `You've reached today's limit for follow-up questions. It resets ${resetsIn()}.`, code: "FOLLOW_UP_LIMIT" },
         { status: 429 }
       );
     }
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   const quota = await consumeAnalysis(caller);
   if (!quota.allowed) {
     return NextResponse.json(
-      { error: `You've answered today's ${quota.limit} follow-ups. They reset at midnight UTC.`, code: "FOLLOW_UP_LIMIT" },
+      { error: `You've answered today's ${quota.limit} follow-ups. They reset ${resetsIn()}.`, code: "FOLLOW_UP_LIMIT" },
       { status: 429 }
     );
   }

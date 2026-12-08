@@ -3,7 +3,7 @@ import type { AnalyzeRequestBody } from "@/lib/types";
 import { buildCoachPrompt, normalizeCoaching, sanitizeIntent } from "@/lib/coach";
 import { generateJson } from "@/lib/gemini";
 import { sanitizePreferences } from "@/lib/preferences";
-import { consumeAnalysis, identifyCaller, refundAnalysis } from "@/lib/usage";
+import { consumeAnalysis, identifyCaller, refundAnalysis, resetsIn } from "@/lib/usage";
 import { DAILY_LIMIT_USER } from "@/lib/supabase/config";
 import { MAX_AUDIO_BYTES, TOO_LARGE_TIP, base64DecodedBytes, formatMegabytes } from "@/lib/audio-limits";
 
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
             code: "GUEST_LIMIT",
           }
         : {
-            error: `You've used all ${quota.limit} analyses for today. Your limit resets at midnight UTC. Your recording is still here.`,
+            error: `You've used all ${quota.limit} analyses for today. Your limit resets ${resetsIn()}. Your recording is still here.`,
             code: "USER_LIMIT",
           },
       { status: 429 }

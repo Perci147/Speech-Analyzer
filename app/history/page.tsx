@@ -56,7 +56,7 @@ export default function HistoryPage() {
     try {
       setSessions(await listSessions());
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Could not load your sessions.");
+      setLoadError(err instanceof Error ? err.message : "Could not load your practices.");
       setSessions([]);
     }
     listPhrases()
@@ -79,7 +79,7 @@ export default function HistoryPage() {
       const s = await importDeviceSessions();
       const p = await importDevicePhrases();
       await importDeviceActivity();
-      const parts = [s && `${s} session${s === 1 ? "" : "s"}`, p && `${p} phrase${p === 1 ? "" : "s"}`].filter(Boolean);
+      const parts = [s && `${s} practice${s === 1 ? "" : "s"}`, p && `${p} phrase${p === 1 ? "" : "s"}`].filter(Boolean);
       setImportMessage(`Saved ${parts.join(" and ")} to your account.`);
       await reload();
     } catch (err) {
@@ -119,18 +119,18 @@ export default function HistoryPage() {
       await deleteSession(id);
       await reload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not delete this session.");
+      window.alert(err instanceof Error ? err.message : "Could not delete this practice.");
     }
   };
 
   const handleClearAll = async () => {
     const where = user ? "from your account" : "from this device";
-    if (!window.confirm(`Delete all practice sessions ${where}? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete all your practices ${where}? This cannot be undone.`)) return;
     try {
       await clearSessions();
       await reload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not clear your sessions.");
+      window.alert(err instanceof Error ? err.message : "Could not clear your practices.");
     }
   };
 
@@ -141,7 +141,7 @@ export default function HistoryPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Your progress</h1>
-          <p className="mt-1 text-sm text-slate-600">See when you practiced, keep your weekly goal, and look back at any session.</p>
+          <p className="mt-1 text-sm text-slate-600">See when you practiced, keep your weekly goal, and look back at any practice.</p>
         </div>
         <Link
           href="/practice"
@@ -157,7 +157,7 @@ export default function HistoryPage() {
           <div className="flex-1">
             <p className="text-sm font-semibold text-slate-900">
               {[
-                device.sessions && `${device.sessions} practice session${device.sessions === 1 ? "" : "s"}`,
+                device.sessions && `${device.sessions} practice${device.sessions === 1 ? "" : "s"}`,
                 device.phrases && `${device.phrases} saved phrase${device.phrases === 1 ? "" : "s"}`,
               ]
                 .filter(Boolean)
@@ -269,15 +269,15 @@ export default function HistoryPage() {
                     Score over time
                   </h2>
                   <p className="text-sm text-slate-600">
-                    {prefs.showScores === "always" ? "Your" : "Your interview and pitch"} scores from the last {stats.points.length} sessions.
+                    {prefs.showScores === "always" ? "Your" : "Your interview and pitch"} grades from your last {stats.points.length} practices.
                   </p>
                 </div>
                 {stats.change !== null && (
                   <p className="text-sm text-slate-700">
                     {stats.change > 0
-                      ? `Up ${stats.change} points since you started`
+                      ? `Up ${stats.change} ${stats.change === 1 ? "point" : "points"} since you started`
                       : stats.change < 0
-                        ? `${Math.abs(stats.change)} points lower lately. Scores move around, and that's normal`
+                        ? `${Math.abs(stats.change)} ${stats.change === -1 ? "point" : "points"} lower lately. Scores move around, and that's normal`
                         : "Steady since you started"}
                   </p>
                 )}
@@ -293,7 +293,7 @@ export default function HistoryPage() {
           <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <h2 className="text-base font-semibold text-slate-900">
-                All sessions <span className="font-normal text-slate-500">({sessions.length})</span>
+                All practices <span className="font-normal text-slate-500">({sessions.length})</span>
               </h2>
               <button type="button" onClick={handleClearAll} className="text-xs font-medium text-slate-500 hover:text-rose-600">
                 Clear all
@@ -302,7 +302,7 @@ export default function HistoryPage() {
             <ul className="divide-y divide-slate-200">
               {sessions.map((s) => {
                 const score = s.analysis.overallScore ?? 0;
-                const showScore = shouldShowScore(prefs, getScenario(s.scenario)?.id);
+                const showScore = shouldShowScore(prefs, getScenario(s.scenario)?.id) && !s.analysis.safety?.concern;
                 const landed = s.analysis.messageCheck?.landed.length;
                 return (
                   <li key={s.id} className="group flex items-center gap-4 px-6 py-4 transition hover:bg-slate-50">

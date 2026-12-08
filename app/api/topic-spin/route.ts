@@ -4,7 +4,7 @@ import { generateJson } from "@/lib/gemini";
 import { TOPICS } from "@/lib/interactive";
 import { sanitizePreferences } from "@/lib/preferences";
 import { readShortAudio } from "@/lib/short-audio";
-import { consumeAnalysis, identifyCaller, refundAnalysis, spinCaller } from "@/lib/usage";
+import { consumeAnalysis, identifyCaller, refundAnalysis, resetsIn, spinCaller } from "@/lib/usage";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const quota = await consumeAnalysis(caller);
   if (!quota.allowed) {
     return NextResponse.json(
-      { error: `You've done today's ${quota.limit} Topic Spins. They reset at midnight UTC.`, code: "SPIN_LIMIT" },
+      { error: `You've done today's ${quota.limit} Topic Spins. They reset ${resetsIn()}.`, code: "SPIN_LIMIT" },
       { status: 429 }
     );
   }
