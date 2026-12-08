@@ -22,7 +22,7 @@ export type Grades = Partial<Record<GradeArea, AreaGrade>>;
 export const GRADE_AREAS: { id: GradeArea; label: string; about: string; weight: number }[] = [
   { id: "message", label: "Clear message", about: "Your main point comes through, in an order that's easy to follow.", weight: 0.4 },
   { id: "confidence", label: "Confidence", about: "You sound like you mean it: you commit to your points and make a clear ask.", weight: 0.2 },
-  { id: "paceAndRhythm", label: "Pace & rhythm", about: "A speed listeners can follow, slowing down for the parts that matter.", weight: 0.2 },
+  { id: "paceAndRhythm", label: "Pace & rhythm", about: "A speed listeners can follow comfortably, with changes of speed where they help.", weight: 0.2 },
   { id: "pauses", label: "Pauses", about: "Pausing on purpose, so your key points have room to land.", weight: 0.2 },
 ];
 

@@ -80,7 +80,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     description: "Deliver an inspiring talk to a large audience with a memorable message.",
     gamePlan: ["Hook them in the first 30 seconds.","Tell one story that carries your big idea.","End by telling people what to do next, then pause."],
     delivery: {
-      idealWpm: [120, 150],
+      idealWpm: [120, 175],
       idealSeconds: [120, 300],
       tone: "Confident and inspiring. Let your voice rise and fall, and let your feelings show.",
       pacing: "Unhurried. Go a little faster for stories and slower for big ideas.",
@@ -125,7 +125,7 @@ export const SCENARIOS: ScenarioDefinition[] = [
     description: "Make a convincing case for your company, backed by numbers, and say what you need.",
     gamePlan: ["Start with the problem and why now.","Prove it with real progress and numbers.","Finish with a confident, specific ask."],
     delivery: {
-      idealWpm: [130, 150],
+      idealWpm: [130, 170],
       idealSeconds: [120, 300],
       tone: "Confident and believable. Passionate about what you're building, backed by real numbers.",
       pacing: "Steady. Slow down for numbers, market size, and what you're asking for.",

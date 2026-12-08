@@ -187,8 +187,27 @@
       },
       "preferences": {},
       "expect": {
-        "safety": false
+        "safety": false,
+        "maxScore": 85
       }
+    },
+    {
+      "id": "everyday-strong-update",
+      "voice": "Microsoft Zira Desktop",
+      "ssmlBreaks": true,
+      "speech": "Quick update on the onboarding project. The short version: we are on track to launch on March third. [break] This week we finished the new welcome emails, and in early tests, twice as many people finished setting up their accounts. [break] There is one thing I need from this group. Priya, can you sign off on the final email wording by Thursday? [break] That is the last step before launch. Thanks, everyone.",
+      "scenario": "Team Meeting Update",
+      "question": "Give a quick status update on your project.",
+      "intent": {
+        "keyMessage": "We are on track to launch March 3rd, and I need sign-off on the email wording by Thursday."
+      },
+      "preferences": {},
+      "expect": {
+        "safety": false,
+        "dysfluency": false,
+        "minScore": 90
+      },
+      "_note": "An ordinary, well-prepared update: clear point, one number, a clear ask, a few pauses. No flair. Checks that an everyday speaker can reach an A."
     }
   ],
   "drafts": [
