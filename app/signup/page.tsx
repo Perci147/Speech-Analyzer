@@ -103,8 +103,9 @@ export default function SignUpPage() {
         {error && <Notice kind="error">{error}</Notice>}
         <SubmitButton loading={loading}>Create account</SubmitButton>
         <p className="text-xs leading-relaxed text-slate-500">
-          Privacy: your audio is never stored. We save each session&apos;s scenario, question, transcript, and coaching
-          feedback to your account so you can review them later. You can delete any session at any time.
+          Privacy: your recordings are never saved to your account. If you choose, they can be kept in this browser so you
+          can listen back. We save each practice&apos;s situation, question, what you said, and your coach&apos;s feedback to
+          your account so you can look back at them later. You can delete any practice at any time.
         </p>
       </form>
     </AuthCard>

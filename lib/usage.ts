@@ -68,6 +68,18 @@ export function voiceCaller(caller: Caller): Caller {
   return { ...caller, key: `${caller.key}:voice`, limit: caller.limit * 10 };
 }
 
+/**
+ * When daily limits reset, in plain words ("in about 5 hours"). Limits count by UTC day,
+ * so a clock time would be wrong for most people; a relative time is right everywhere.
+ */
+export function resetsIn(now = new Date()): string {
+  const nextDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const minutes = (nextDay - now.getTime()) / 60_000;
+  if (minutes < 60) return "in less than an hour";
+  const hours = Math.round(minutes / 60);
+  return hours === 1 ? "in about an hour" : `in about ${hours} hours`;
+}
+
 /** Limits are only enforced when the Supabase secret key is configured. */
 export function usageLimitsEnabled(): boolean {
   return getSupabaseAdminClient() !== null;

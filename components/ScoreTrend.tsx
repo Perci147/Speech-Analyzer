@@ -43,7 +43,7 @@ export default function ScoreTrend({ points }: { points: ScorePoint[] }) {
         viewBox={`0 0 ${width} ${HEIGHT}`}
         className="block max-w-full overflow-visible"
         role="img"
-        aria-label={`Score over your last ${points.length} scored sessions, from ${points[0].score} to ${points[last].score}.`}
+        aria-label={`Grades from your last ${points.length} graded practices, from ${points[0].score} to ${points[last].score} out of 100.`}
         onMouseLeave={() => setActive(null)}
       >
         {GRID.map((g) => (

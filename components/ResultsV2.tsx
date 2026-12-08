@@ -178,7 +178,7 @@ export default function ResultsV2({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" /> Back to Coach home
+          <ArrowLeft className="h-4 w-4" /> Back to coach
         </Link>
         <div className="flex items-center gap-2">
           <Link
@@ -239,7 +239,7 @@ export default function ResultsV2({
             {session.intent.keyMessage}
           </p>
         )}
-        <p className="text-sm leading-relaxed text-slate-800">{mc.summary || "No summary was returned for this session."}</p>
+        <p className="text-sm leading-relaxed text-slate-800">{mc.summary || "No summary was returned for this practice."}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {mc.landed.length > 0 && (
             <div>

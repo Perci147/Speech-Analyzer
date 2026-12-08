@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeAnalysis, identifyCaller, refundAnalysis, voiceCaller } from "@/lib/usage";
+import { consumeAnalysis, identifyCaller, refundAnalysis, resetsIn, voiceCaller } from "@/lib/usage";
 import { DEFAULT_VOICE, isVoiceChoice, SPEAK_MAX_CHARS, VOICE_OPTIONS } from "@/lib/voices";
 
 export const runtime = "nodejs";
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
   const quota = await consumeAnalysis(caller);
   if (!quota.allowed) {
     return NextResponse.json(
-      { error: "You've reached today's limit for questions read aloud. They reset at midnight UTC.", code: "VOICE_LIMIT" },
+      { error: `You've reached today's limit for questions read aloud. They reset ${resetsIn()}.`, code: "VOICE_LIMIT" },
       { status: 429 }
     );
   }

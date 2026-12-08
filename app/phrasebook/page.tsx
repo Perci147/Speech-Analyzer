@@ -72,7 +72,7 @@ export default function PhrasebookPage() {
           <BookOpen className="h-6 w-6 text-blue-600" /> Your phrasebook
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Phrasings you liked, ready to rehearse whenever you need them.
+          Ways of saying things that you liked, ready to rehearse whenever you need them.
           {configured && !user && " Saved on this device. Sign in to keep them across devices."}
         </p>
       </header>
@@ -86,7 +86,7 @@ export default function PhrasebookPage() {
           <BookOpen className="mx-auto h-8 w-8 text-blue-600" />
           <h2 className="mt-4 text-lg font-semibold text-slate-900">Nothing saved yet</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-            After a practice run, look for &ldquo;Say it your way&rdquo; and tap &ldquo;Save to phrasebook&rdquo; on any phrasing that
+            After a practice run, look for &ldquo;Say it your way&rdquo; and tap &ldquo;Save to phrasebook&rdquo; on any wording that
             feels like you.
           </p>
           <Link

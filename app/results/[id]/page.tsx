@@ -40,7 +40,7 @@ const SCORE_LABELS: Array<{ key: keyof SpeechSession["analysis"]["scores"]; labe
   { key: "cadence", label: "Pace & rhythm", icon: Activity },
   { key: "pauses", label: "Pauses", icon: PauseCircle },
   { key: "clarityAndArticulation", label: "Speaking clearly", icon: Ear },
-  { key: "structureAndContent", label: "Structure & Content", icon: FileText },
+  { key: "structureAndContent", label: "Structure & content", icon: FileText },
 ];
 
 const CATEGORY_STYLES: Record<string, string> = {
@@ -162,12 +162,12 @@ export default function ResultsPage() {
   if (session === null) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-lg font-semibold text-slate-900">Session not found</h1>
+        <h1 className="text-lg font-semibold text-slate-900">Practice not found</h1>
         <p className="mt-2 text-sm text-slate-500">
           {loadError ??
             (user
               ? "This result may have been deleted, or it belongs to a different account."
-              : "This result may have been deleted, or it was saved in a different browser. If you have an account, sign in to see your saved sessions.")}
+              : "This result may have been deleted, or it was saved in a different browser. If you have an account, sign in to see your saved practices.")}
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
@@ -211,7 +211,7 @@ export default function ResultsPage() {
       await deleteSession(session.id);
       router.push("/");
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not delete this session.");
+      window.alert(err instanceof Error ? err.message : "Could not delete this practice.");
     }
   };
 
@@ -236,7 +236,7 @@ export default function ResultsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" /> Back to Coach home
+          <ArrowLeft className="h-4 w-4" /> Back to coach
         </Link>
         <div className="flex items-center gap-2">
           <Link
@@ -319,7 +319,7 @@ export default function ResultsPage() {
         {/* Strengths */}
         <Card title="What worked well" icon={Trophy}>
           {strengths.length === 0 ? (
-            <p className="text-sm text-slate-500">No strengths were listed for this session.</p>
+            <p className="text-sm text-slate-500">No strengths were listed for this practice.</p>
           ) : (
             <ul className="space-y-2.5">
               {strengths.map((s, i) => (

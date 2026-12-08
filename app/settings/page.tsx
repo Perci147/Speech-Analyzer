@@ -268,7 +268,7 @@ export default function SettingsPage() {
         title="Weekly practice goal"
         hint="How many times you'd like to practice each week. Your Progress calendar marks the weeks you reach it."
       >
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sessions per week">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Practices per week">
           {WEEKLY_GOAL_OPTIONS.map((n) => {
             const selected = prefs.weeklyGoal === n;
             return (
@@ -400,7 +400,7 @@ export default function SettingsPage() {
 
       <p className="text-xs leading-relaxed text-slate-500">
         Speech Analyzer is a practice tool, not therapy or medical advice. If you&apos;d like support with communication,
-        a speech-language pathologist or therapist can help, and many specialize in neurodiversity-affirming care.
+        a speech-language pathologist or therapist can help, and many specialize in working with autistic, ADHD, and other neurodivergent people.
       </p>
     </div>
   );
