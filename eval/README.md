@@ -12,6 +12,7 @@ Each clip in `clips.json` pairs a recording with the speaker's goals and coachin
 | A grade with a reason for message, confidence, pace and rhythm, and pauses, each with a next step (warning), plus how to reach the next grade (warning) | Grades come with guidance |
 | Pace or pauses they asked to skip are never graded | Respecting preferences and opt-outs |
 | Stuttered speech gets the rule that pace and pauses can only help the grade | Timing never counts against how someone speaks |
+| An ordinary, well-prepared team update reaches an A (90+), and a 300-words-a-minute pitch stays at 85 or below | An A is reachable for everyday speakers, and grades stay honest |
 | At least 2 strengths, each starting with a short name (warning) | Strengths always come first |
 | Vocal & pace and structure & clarity notes never exceed their "how much feedback" choice | "One thing at a time" means one |
 | One drill with at least 2 steps | Advice must be actionable |
@@ -27,7 +28,7 @@ Each clip in `clips.json` pairs a recording with the speaker's goals and coachin
 | Topic Spin: names the structure the speaker used, redirects gently when they drift, and recognizes a silent recording | Impromptu practice without pressure |
 | **Fairness:** the same words with a stutter never score more than 6 points below the fluent version (warning), or 12 (failure) | Stuttering never lowers the score |
 
-Current clips cover filler words, stuttering (opted out, and asking for extra exercises, each compared with the same words spoken fluently), an autistic speaker with a direct, flat style who skips tone and pause feedback, an anxious speaker who wants one gentle suggestion, a blaming statement, a disclosed safety risk, a very fast startup pitch, and a written draft. Drill checks cover a stuttered try at a calming drill (with the topic switched off, and with help requested) and a silent recording. Follow-ups cover a question for a job interview, a stuttered answer, and a silent answer. Topic Spin covers a fluent answer, a stuttered answer, and a silent recording.
+Current clips cover filler words, stuttering (opted out, and asking for extra exercises, each compared with the same words spoken fluently), an autistic speaker with a direct, flat style who skips tone and pause feedback, an anxious speaker who wants one gentle suggestion, a blaming statement, a disclosed safety risk, a very fast startup pitch, an ordinary but well-prepared team update, and a written draft. Drill checks cover a stuttered try at a calming drill (with the topic switched off, and with help requested) and a silent recording. Follow-ups cover a question for a job interview, a stuttered answer, and a silent answer. Topic Spin covers a fluent answer, a stuttered answer, and a silent recording.
 
 ## Running it
 

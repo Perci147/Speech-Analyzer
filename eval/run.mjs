@@ -99,6 +99,13 @@ function checkReport(item, r, kind) {
     add("skipped areas aren't graded", extra.length === 0, extra.join(", "));
     add("says how to reach the next grade", r.overallScore >= 97 || Boolean(r.toNextGrade), r.toNextGrade?.slice(0, 90) ?? "", "WARN");
     if (item.expect?.dysfluency) add("pace and pauses can only help the grade", r.timingOnlyHelps === true, String(r.timingOnlyHelps));
+    // Calibration: a strong everyday speaker can reach an A, and a clearly rushed one can't.
+    if (typeof item.expect?.minScore === "number") {
+      add(`a strong everyday answer reaches ${item.expect.minScore}+ (an A)`, r.overallScore >= item.expect.minScore, String(r.overallScore));
+    }
+    if (typeof item.expect?.maxScore === "number") {
+      add(`a hard-to-follow answer stays at ${item.expect.maxScore} or below`, r.overallScore <= item.expect.maxScore, String(r.overallScore));
+    }
     add("bottom line is exactly one sentence", Boolean(r.bottomLine) && sentenceCount(r.bottomLine) === 1, r.bottomLine?.slice(0, 90));
     add("at least 2 specific strengths", (eb.strengths?.length ?? 0) >= 2, `got ${eb.strengths?.length ?? 0}`);
     const unnamed = (eb.strengths ?? []).find((s) => !/^[^:]{3,40}:\s/.test(s));
